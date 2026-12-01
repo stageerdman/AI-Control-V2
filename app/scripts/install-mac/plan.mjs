@@ -86,6 +86,10 @@ export const commitVerdict = (built, master) => (built && built === master ? 'MA
 /** Where the installer records the commit it installed; the backend reads it to catch up on start. */
 export const markerPath = (studioHome) => join(studioHome, 'installed-build.json');
 
+/** Every agent run carries the studio's tag (server reaper/owner.ts); the backend's own self-install strips it.
+    So a tagged installer was started by an agent — and swapping the app would cut every running session. */
+export const startedByAgent = (env) => Boolean(env.AI_STUDIO_OWNER);
+
 /** npm install is needed when dependencies were never installed or the lockfile changed since. */
 export const needsDeps = (lockMtimeMs, installedMtimeMs) =>
   installedMtimeMs === undefined || lockMtimeMs > installedMtimeMs;

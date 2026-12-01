@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writ
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildPath, freshBundle, installPath, markerPath, needsDeps, targetDirs } from './plan.mjs';
+import { buildPath, freshBundle, installPath, markerPath, needsDeps, startedByAgent, targetDirs } from './plan.mjs';
 
 export const LSREGISTER =
   '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister';
@@ -47,6 +47,8 @@ export function createSteps({ log, output = 'inherit' }) {
 
   function checkCheckout() {
     if (process.platform !== 'darwin') throw new InstallError('check', 'only runs on macOS');
+    if (startedByAgent(process.env))
+      throw new InstallError('check', 'agents never install the studio app; it installs its own updates when idle');
     /* the app bakes in the path of this checkout's server/ — a worktree is deleted after its merge */
     if (!statSync(join(repo, '.git')).isDirectory())
       throw new InstallError('check', `${repo} is a git worktree; run this from the main checkout`);

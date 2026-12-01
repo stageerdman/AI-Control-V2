@@ -21,6 +21,11 @@ export function staleNotice(windowCommit: string, build: BuildReport | undefined
   if (!build || build.running === 'unknown' || windowCommit === 'unknown') return null;
   if (same(windowCommit, build.running)) return null;
   const latest = build.running.slice(0, 7);
+  if (build.install?.state === 'held')
+    return {
+      tone: 'info',
+      text: `A newer AI Studio (${latest}) is waiting — it installs once no agent is working.`,
+    };
   if (build.install?.state === 'installing')
     return {
       tone: 'info',

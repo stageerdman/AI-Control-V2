@@ -35,6 +35,13 @@ describe('staleNotice', () => {
     expect(failed?.text).toMatch(/didn’t install.*self-install\.log/);
   });
 
+  it('says a held update waits until no agent is working', () => {
+    const at = '2026-11-15T00:00:00Z';
+    const n = staleNotice('13c5ed4', report({ install: { state: 'held', at } }));
+    expect(n?.tone).toBe('info');
+    expect(n?.text).toMatch(/ab691c5\) is waiting — it installs once no agent is working/);
+  });
+
   it('is honest when nothing newer is installed', () => {
     const n = staleNotice('13c5ed4', report({ installed: { commit: '13c5ed4' } }));
     expect(n?.tone).toBe('error');
