@@ -2,7 +2,7 @@
    (server/src/demo/main.ts) through this dev server. Everything the app asks goes to /api on the same
    origin and is passed on to the backend; scripts/sim.mjs starts both. */
 import { defineConfig, mergeConfig } from 'vite';
-import base from './vite.config';
+import base from './vite.config.ts';
 
 const port = Number(process.env.PORT) || 3568;
 const apiPort = Number(process.env.SIM_API_PORT) || port + 1;

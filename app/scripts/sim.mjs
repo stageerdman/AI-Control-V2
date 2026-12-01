@@ -1,15 +1,26 @@
 /* Starts the Studio Simulator with one command (`npm --prefix app run sim`): the demo backend
-   (server/src/demo/main.ts — the real server on throwaway data, scripted agents, no AI) on PORT+1 and
+   (server/src/demo/main.ts — the real server on throwaway data, scripted agents, no AI) on a free port and
    the real app on PORT (vite.sim.config.ts passes /api on to the backend). Reset in the app makes the
    backend exit with 75; it is then started again on fresh data. Ctrl-C stops both. */
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:net';
 import { join } from 'node:path';
 
 const RESET_EXIT = 75;
 const appDir = join(import.meta.dirname, '..');
 const serverDir = join(appDir, '..', 'server');
 const port = Number(process.env.PORT) || 3568;
-const apiPort = Number(process.env.SIM_API_PORT) || port + 1;
+/* the backend gets a free port of its own (unless SIM_API_PORT says), so it never takes a neighbour's */
+const freePort = () =>
+  new Promise((resolve, reject) => {
+    const s = createServer();
+    s.once('error', reject);
+    s.listen(0, '127.0.0.1', () => {
+      const { port: p } = s.address();
+      s.close(() => resolve(p));
+    });
+  });
+const apiPort = Number(process.env.SIM_API_PORT) || (await freePort());
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
 let quitting = false;

@@ -12,5 +12,5 @@ secrets:
   - DEEPGRAM_API_KEY
   - GITHUB_TOKEN
 claude_md_generated: 2026-10-17
-run: npm --prefix app run dev
+run: npm --prefix app run sim
 test: npm --prefix server test
