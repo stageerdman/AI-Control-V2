@@ -69,6 +69,8 @@ All screens listed are real screens in `app/src/` today (routes in `app/src/shel
 
 ## Interaction Map
 
+**Shared on every screen (not repeated per block):** Back / Esc returns one layer (sheet → screen → office → home); no fake data; L 7, F 7 — every visit ends with it.
+
 ### 1. Office world and agents walking — `#office/:pid` (Phase 1)
 
 | Interaction | Fake data | Scripted result | L | F | Why |
@@ -109,7 +111,6 @@ All screens listed are real screens in `app/src/` today (routes in `app/src/shel
 | Click a task card | `[Tasks]`, `[Agents]` | Card opens: title, owner, state, linked feature; "Open chat with {owner}" | 7 | 6 | People want detail behind a row. |
 | Stuck/side-quest actions on a stopped goal | `[Tasks]` state `stuck` | Buttons (Try again / Drop); scripted: task moves back to doing, or leaves the board | 5 | 3 | Only shows on stuck items. |
 | "How we work →" | `[Ways]` | Opens Workflows editor (block 9, Phase 2; in Phase 1 shows read-only drawing) | 5 | 3 | Secondary link. |
-| Back (Esc) | — | Back to the office | 7 | 7 | Every visit ends with it. |
 
 ### 4. Features list — `#office/:pid/features`, `feature/:id` (Phase 1)
 
@@ -118,7 +119,6 @@ All screens listed are real screens in `app/src/` today (routes in `app/src/shel
 | Open list, read features | `[Features]` | Rows: name, stage, pct bar | 7 | 6 | Checking the plan is common but not constant. |
 | Stage chips (Now / Planned / Shipped) | `[Features]` | List filters to that stage | 6 | 5 | Simple filter, tried once per visit. |
 | Open a feature | `[Features]`, `[Tasks]` | Detail: description lines, pct, linked tasks | 6 | 4 | Detail when something looks interesting. |
-| Back (Esc) | — | Back to the office | 6 | 6 | Ends every visit. |
 
 ### 5. Cast — `#cast`, `#cast/teams`, `#cast/agent/:id` (Phase 1)
 
@@ -144,7 +144,6 @@ All screens listed are real screens in `app/src/` today (routes in `app/src/shel
 | Copy | `[Reports]` | Clipboard gets the full markdown; toast "Copied" | 5 | 4 | Useful for sharing. |
 | Ask {author} a follow-up | `[Reports]`, `[Scripts.Chat]` | Chat opens on the author with chip "About: {title}" | 5 | 3 | Natural but less common. |
 | Archive / Unarchive | `[Reports]` | Toast "Archived" (with undo), row leaves the list | 4 | 3 | Tidying, occasional. |
-| Back (Esc) | — | Back to reports / office | 7 | 7 | Ends every visit. |
 
 ### 7. Open questions (asks) — Phase 2
 
@@ -231,5 +230,5 @@ Send a chat message · Click a robot · Click a project tile · Ask Pixel to bui
 ## Assumptions
 
 - "Pixel" is the director (orchestrator) in the sim, as in the brief.
-- Mailbox, health check, bell, clock and portrait are kept as light read-only sheets in Phase 2; they are not in the brief's screen list, so they get no own block.
+- The extra office objects (Phase 2 item 7) are not in the brief's screen list, so they get no block of their own.
 - Sim lives under its own route (e.g. `#office/sim`) — the build team decides the exact place.
