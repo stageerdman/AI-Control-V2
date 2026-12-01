@@ -489,7 +489,17 @@ export function fakeBrain(spec: RunSpec): FakeStep[] {
           { result: 'Filed the report.' },
         ];
       }
-      /* a review gate (dispatch): approve, the way a happy reviewer ends its reply */
+      /* a review gate (dispatch): approve, the way a happy reviewer ends its reply. A gate whose reason says
+         "send it back once" (the simulator's review demo) asks for changes on its first round, then approves. */
+      if (/^You are reviewing /.test(t) && /send it back once/i.test(t) && !/^You sent it back before/m.test(t))
+        return [
+          { activity: { kind: 'reading', label: 'Reading the changes' } },
+          { tokens: { input: 600, output: 80 } },
+          {
+            result:
+              'One thing to fix first.\n{"verdict": "changes", "notes": "The pay button is too pale on yellow — give it more contrast (fake review)."}',
+          },
+        ];
       if (/^You are reviewing /.test(t))
         return [
           { activity: { kind: 'reading', label: 'Reading the changes' } },

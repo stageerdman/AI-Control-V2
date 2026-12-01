@@ -25,3 +25,21 @@ describe('pacedBrain (free runner demo pacing)', () => {
     expect(steps.filter((s) => 'wait' in s)).toHaveLength(steps.length / 2);
   });
 });
+
+describe('fake review gate', () => {
+  const review = (extra = '') =>
+    `You are reviewing Mo's work as the quality gate for Pixel (your orchestrator).\n\nGoal: Build it${extra}\n\nWhy this gate exists here: Bea checks the screens and will send it back once.`;
+  const verdict = (task: string) =>
+    fakeBrain(spec(task))
+      .map((s) => ('result' in s ? String(s.result) : ''))
+      .join('');
+  it('approves an ordinary gate', () => {
+    expect(verdict(review().replace('send it back once', 'check it'))).toContain('"approve"');
+  });
+  it('a "send it back once" gate asks for changes first, then approves the fix', () => {
+    expect(verdict(review())).toContain('"changes"');
+    expect(verdict(review('\n\nYou sent it back before with these notes — check they are addressed: x'))).toContain(
+      '"approve"',
+    );
+  });
+});
