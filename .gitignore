@@ -19,3 +19,5 @@ target/
 # Agents' throwaway checks (screenshots, headless browsers, probe scripts) — never commit
 .scratch/
 updates/*/concepts/disney-v3/shots/
+# Raw screen captures (big frame dumps); only the cut loop files are committed
+media/*/raw/
