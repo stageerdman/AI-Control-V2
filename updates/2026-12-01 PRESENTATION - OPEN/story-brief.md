@@ -6,7 +6,7 @@ You say what you want in plain words. A director plans it, a team of robot agent
 reviews and merges it into a real git project, and you watch it happen in a living office.
 You don't have to read a terminal.
 
-**Working headline:** *Run a studio, not a terminal.* (Phase 2 picks the final one.)
+**Headline:** *Ask once. A whole team ships it.* (Chosen in Phase 2; see `one-liner.md`.)
 
 ## Who it's for
 Builders with more ideas than hours. Think solo founders, indie makers, designers and product people

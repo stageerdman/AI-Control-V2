@@ -9,16 +9,15 @@ has to tell **one** story, set out in `story-brief.md`: *you direct, a team buil
 
 ## Roadmap (phased)
 
-### Phase 1 — Loop video ⏳ (this goal)
+### Phase 1 — Loop video ✅
 - Write the product story brief (`story-brief.md`): audience, pain, promise, pillars, tone. ✅
 - Review the 32 s office loop (`media/office-loop/`) against the brief (`loop-notes.md`). ✅
-- Shutter re-records the loop using the notes (visible payoff, a fuller office, less dead air). Next.
-- **Done when:** the loop shows, with no sound and no text, someone asking, a team building it, and the result landing.
+- Shutter re-cuts it as a 22 s loop: "Build the order form", both teams work, the ring goes 67% → 100%, one sleeper. ✅
 
-### Phase 2 — One-liner for the main page
-- 5–10 headline candidates built from the brief's promise. Pick one, plus a sub-line.
-- Test: anyone can repeat it after one read; it sells the benefit, not "agents".
-- **Done when:** one headline and one sub-line sit over the loop in a mock hero.
+### Phase 2 — One-liner for the main page ✅
+- 13 candidates, cut to one winner and two runner-ups (`one-liner.md`). ✅
+- Winner: **Ask once. A whole team ships it.** with a one-line sub-line. ✅
+- Mock hero over the 22 s loop (`hero-mock.html`, `hero-mock.png`), checked at desktop, laptop and phone sizes. ✅
 
 ### Phase 3 — Prototype (Studio Simulator)
 - It already exists (`npm --prefix app run sim`). Shape the first 60 seconds so they tell the story:
@@ -33,3 +32,5 @@ has to tell **one** story, set out in `story-brief.md`: *you direct, a team buil
 ## Status
 - 2026-12-01: roadmap, story brief and loop review written. The loop gets the basic beat right
   (ask → team → done) but the payoff can't be seen. Shutter's change list is in `loop-notes.md`.
+- 2026-12-01: Shutter's 22 s re-cut landed with the payoff visible. The one-liner is chosen: *Ask once. A whole team ships it.*
+  The copy goes above the video, not over it, so the 100% ring stays visible. Next up is Phase 3.
