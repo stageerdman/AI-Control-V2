@@ -1,17 +1,64 @@
 /* Demo mode's throwaway world: a temp config (never the real ~/.ai-studio or ~/dev), a tiny AI
    Control home, and the ticker — scripted things the user didn't type, so the studio is already
    moving when the simulator opens (a goal on the whiteboard, later a research question). */
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import type { Config } from '../config.ts';
 
-/** The exit code that asks the launcher for a fresh simulator. */
-export const RESET_EXIT = 75;
+const PREFIX = 'ai-studio-sim-';
 
+const alive = (pid: number) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return (e as NodeJS.ErrnoException).code === 'EPERM';
+  }
+};
+
+/** Wipes what earlier simulators left behind (ones killed before they could clean up). A folder whose
+    owner is still running (another simulator, a test) is left alone. */
+export function sweepOldSims(base: string = tmpdir()): void {
+  let names: string[] = [];
+  try {
+    names = readdirSync(base);
+  } catch {
+    return;
+  }
+  for (const n of names) {
+    if (!n.startsWith(PREFIX)) continue;
+    const dir = join(base, n);
+    let owner = 0;
+    try {
+      owner = Number(readFileSync(join(dir, 'owner.pid'), 'utf8'));
+    } catch {
+      /* no owner file: only an old folder counts as left behind (a brand-new one may be mid-setup) */
+      try {
+        if (Date.now() - statSync(dir).mtimeMs < 60_000) continue;
+      } catch {
+        continue;
+      }
+    }
+    if (owner && alive(owner)) continue;
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** A fresh, empty world each start; cleanup() removes it on close. */
 export function demoConfig(port: number, base: string = tmpdir()): { config: Config; cleanup: () => void } {
-  const root = realpathSync(mkdtempSync(join(base, 'ai-studio-sim-')));
+  const root = realpathSync(mkdtempSync(join(base, PREFIX)));
+  writeFileSync(join(root, 'owner.pid'), String(process.pid));
   return {
     config: {
       home: join(root, 'home'),

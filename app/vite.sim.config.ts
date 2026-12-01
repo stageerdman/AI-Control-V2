@@ -8,9 +8,9 @@ const port = Number(process.env.PORT) || 3568;
 const apiPort = Number(process.env.SIM_API_PORT) || port + 1;
 
 /* Vite reads VITE_* from the environment after loading this file: the app's client uses the same-origin
-   /api, and VITE_SIM shows the Simulation ribbon. */
+   /api, and VITE_SIM_SESSION (new each start) makes the tab drop what it saved last session. */
 process.env.VITE_API_URL = '/api';
-process.env.VITE_SIM = '1';
+process.env.VITE_SIM_SESSION = String(Date.now());
 
 export default mergeConfig(
   base,

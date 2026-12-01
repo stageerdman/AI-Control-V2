@@ -41,15 +41,6 @@
   top: auto;
   bottom: 14px;
 }
-/* demo mode: the Simulation pill sits bottom-right, clear of the pager (left) and the notes (centre) */
-.sim-ribbon {
-  top: auto;
-  bottom: 14px;
-  left: auto;
-  right: 14px;
-  transform: none;
-  font-size: 13px;
-}
 .gate-lost-why {
   font-weight: 500;
   font-size: 12px;

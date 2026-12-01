@@ -7,7 +7,7 @@ backend in `../server`, waits for `/health`, and shows the studio status.
 npm install              # once (also run `npm install` in ../server)
 npm run dev              # tauri dev: Vite on :1420 + the native window
 npm run sim              # Studio Simulator (the project's Start): this app in a browser on $PORT,
-                         #   the real server on throwaway made-up data, scripted agents, no AI; Reset starts over
+                         #   the real server on throwaway made-up data, scripted agents, no AI; every open starts fresh
 npm run build            # release .app → ~/.cargo-shared-target/release/bundle/macos/
 npm test                 # vitest (health client / status logic)
 npm run typecheck && npm run lint

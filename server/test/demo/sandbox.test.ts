@@ -1,8 +1,14 @@
-import { existsSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEMO_BEATS, demoConfig, demoTicker, writeDemoModules } from '../../src/demo/sandbox.ts';
+import {
+  DEMO_BEATS,
+  demoConfig,
+  demoTicker,
+  sweepOldSims,
+  writeDemoModules,
+} from '../../src/demo/sandbox.ts';
 import { demoSeed } from '../../src/demo/seed.ts';
 import { testApp } from '../helpers.ts';
 
@@ -23,6 +29,25 @@ describe('demo sandbox', () => {
       b.cleanup();
     }
     expect(existsSync(a.config.controlHome)).toBe(false);
+  });
+
+  it('each start is empty: a dead simulator’s leftovers are swept, a running one is kept', () => {
+    const base = mkdtempSync(join(tmpdir(), 'sweep-'));
+    try {
+      const dead = demoConfig(4320, base);
+      const live = demoConfig(4320, base);
+      writeFileSync(join(dead.config.home, '..', 'owner.pid'), '999999999');
+      const other = join(base, 'not-ours');
+      mkdirSync(other);
+      sweepOldSims(base);
+      expect(existsSync(join(dead.config.home, '..'))).toBe(false);
+      expect(existsSync(join(live.config.home, '..'))).toBe(true);
+      expect(existsSync(other)).toBe(true);
+      const next = demoConfig(4320, base);
+      expect(readdirSync(join(next.config.home, '..'))).toEqual(['owner.pid']);
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
   });
 
   it('plays its beats through the real thread route, and stop() cancels the rest', async () => {

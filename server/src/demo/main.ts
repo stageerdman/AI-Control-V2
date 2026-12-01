@@ -1,8 +1,8 @@
 /* Demo mode entry point: the REAL backend on throwaway data. A fresh temp folder holds the db,
    the sandbox and a tiny AI Control home; the free scripted runner plays every agent (no model
    calls); gh, self-install, folder pickers and app launches are off. The real studio's data and
-   project folders are never read. POST /demo/reset exits 75 — the launcher (app/scripts/sim.mjs)
-   starts a fresh one. */
+   project folders are never read. Every start begins from the seed: leftovers are swept first, and
+   the temp folder is removed on close. Nothing survives between sessions. */
 import { join } from 'node:path';
 import { buildApp } from '../app.ts';
 import { ensureDirs } from '../config.ts';
@@ -12,9 +12,10 @@ import { createStore } from '../db/store.ts';
 import { listen } from '../listen.ts';
 import { fakeRunner } from '../runtime/fake.ts';
 import { fileSecretStore } from '../secrets/secretStore.ts';
-import { demoConfig, demoTicker, RESET_EXIT, writeDemoModules } from './sandbox.ts';
+import { demoConfig, demoTicker, sweepOldSims, writeDemoModules } from './sandbox.ts';
 import { demoSeed } from './seed.ts';
 
+sweepOldSims();
 const { config, cleanup } = demoConfig(Number(process.env.PORT) || 4320);
 ensureDirs(config);
 writeDemoModules(config.controlHome);
@@ -54,10 +55,6 @@ const stop = (code: number) => {
       process.exit(code);
     });
 };
-app.post('/demo/reset', async (_req, reply) => {
-  setTimeout(() => stop(RESET_EXIT), 50);
-  return reply.status(202).send({ resetting: true });
-});
 const ticker = demoTicker(app);
 process.on('SIGINT', () => stop(0));
 process.on('SIGTERM', () => stop(0));
