@@ -28,9 +28,15 @@ has to tell **one** story, set out in `story-brief.md`: *you direct, a team buil
 - One pillar per panel: a short headline, one line of copy, one real product shot or short clip.
 - Pillars come from the brief and are cut to the strongest 3 (max 5).
 - **Done when:** the panels read in order as problem → moment → detail, with a delightful last one.
+- Pitches written (`core-features.md`): four panels, each with a headline, a wow line, copy and a shot list for Shutter. ✅
+  1. **Just say it.** 2. **A team that checks its own work.** 3. **It calls you only when it matters.**
+  4. **Watch it come alive. Then press Start.** Pillar 5 (cast, rules, keys) is cut for a later page.
+- Next: Shutter captures the four feature shots from the Simulator, following the shot lists.
 
 ## Status
 - 2026-12-01: roadmap, story brief and loop review written. The loop gets the basic beat right
   (ask → team → done) but the payoff can't be seen. Shutter's change list is in `loop-notes.md`.
 - 2026-12-01: Shutter's 22 s re-cut landed with the payoff visible. The one-liner is chosen: *Ask once. A whole team ships it.*
   The copy goes above the video, not over it, so the 100% ring stays visible. Next up is Phase 3.
+- 2026-12-01: Phase 4 pitches written in `core-features.md`, in story order: ask → team → quiet → payoff.
+  The page ends on "Press Start. It runs." with the couch sleeper as the wink. The shots come next, from Shutter.
