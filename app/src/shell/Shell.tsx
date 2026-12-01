@@ -7,6 +7,7 @@ import { BUILD, buildLabel } from './build';
 import { Motes } from './Motes';
 import type { PageRegistry, PagerComponent } from './pages';
 import { go, type Route, STAGES, stageOf, useRoute } from './router';
+import { SimRibbon } from './SimRibbon';
 import { StaleNotice } from './StaleNotice';
 import './shell.css';
 
@@ -48,6 +49,7 @@ export function Shell({
       )}
       {Pager && <Pager route={route} />}
       <StaleNotice />
+      <SimRibbon />
       <Toaster />
     </>
   );

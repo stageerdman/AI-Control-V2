@@ -11,6 +11,7 @@
     "clean:mac": "node scripts/clean-mac/main.mjs",
     "tauri": "tauri",
     "web:dev": "vite",
+    "sim": "node scripts/sim.mjs",
     "web:build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
