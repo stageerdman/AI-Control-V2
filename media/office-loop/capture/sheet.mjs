@@ -5,11 +5,13 @@ import ffmpeg from 'ffmpeg-static';
 
 const [input, out, every = '120', start = '0', grid = '4x4'] = process.argv.slice(2);
 const isPattern = input.includes('%');
+/* frames pattern: start is the first file number; video: start is the first frame index */
+const sel = isPattern ? `not(mod(n\\,${every}))` : `gte(n\\,${start})*not(mod(n-${start}\\,${every}))`;
 const args = [
   '-y',
   ...(isPattern ? ['-start_number', start, '-i', input] : ['-i', input]),
   '-vf',
-  `select='not(mod(n\\,${every}))',scale=960:-1,drawtext=text='%{n}':x=10:y=10:fontsize=36:fontcolor=white:box=1:boxcolor=black,tile=${grid}`,
+  `select='${sel}',scale=960:-1,drawtext=text='%{n}':x=10:y=10:fontsize=36:fontcolor=white:box=1:boxcolor=black,tile=${grid}`,
   '-frames:v',
   '1',
   '-fps_mode',
@@ -19,7 +21,7 @@ const args = [
 let r = spawnSync(ffmpeg, args, { encoding: 'utf8' });
 if (r.status !== 0) {
   /* drawtext needs a font build; fall back without labels */
-  args[args.indexOf('-vf') + 1] = `select='not(mod(n\\,${every}))',scale=960:-1,tile=${grid}`;
+  args[args.indexOf('-vf') + 1] = `select='${sel}',scale=960:-1,tile=${grid}`;
   r = spawnSync(ffmpeg, args, { encoding: 'utf8' });
 }
 console.log(r.status === 0 ? out : r.stderr.slice(-1500));
