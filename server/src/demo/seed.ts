@@ -2,6 +2,7 @@
    crew, two teams, a few features, reports and accesses — so every screen has something to
    click. Only ever runs on a throwaway database inside a temp folder (demo/main.ts); the real
    studio's data and project folders are never read or written. Values are obviously fake. */
+import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -371,8 +372,27 @@ export function demoSeed(store: Store, secrets: SecretStore, sandbox: string): b
   return true;
 }
 
+/* a made-up identity for the seed's first commit (never the user's git config) */
+const DEMO_GIT_ENV = {
+  GIT_AUTHOR_NAME: 'AI Studio Simulator',
+  GIT_AUTHOR_EMAIL: 'sim@localhost',
+  GIT_COMMITTER_NAME: 'AI Studio Simulator',
+  GIT_COMMITTER_EMAIL: 'sim@localhost',
+};
+
+/** A project folder as a git repo with one commit, like a real project: items then get their own
+    checkouts, so a captain splits the work with the team and teammates join in. */
 function writeProjectFolder(dir: string, name: string): void {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'README.md'), `# ${name}\n\nA demo project for the AI Studio simulator.\n`);
   writeFileSync(join(dir, 'issues.txt'), '');
+  const git = (args: string[]) =>
+    execFileSync('git', args, { cwd: dir, env: { ...process.env, ...DEMO_GIT_ENV }, stdio: 'ignore' });
+  try {
+    git(['init', '-q', '-b', 'main']);
+    git(['add', '-A']);
+    git(['commit', '-q', '--no-verify', '--no-gpg-sign', '-m', 'Demo project']);
+  } catch {
+    /* no git on this machine: the simulator still runs, captains just do the work themselves */
+  }
 }
