@@ -11,7 +11,7 @@ So the row tells three beats, in this order: **design it once → ask once → r
 
 | Page order | Beat | Headline | The wow moment | Shot |
 |---|---|---|---|---|
-| 1 | Design it once | **Your team, built your way.** | You open one specialist, change how they think, and draw the review step their work must pass. | `feature-5-your-team` (to shoot) |
+| 1 | Design it once | **Your team, built your way.** | You open one specialist, change how they think, and draw the review step their work must pass. | `feature-5-your-team` |
 | 2 | Ask once | **Just say it.** | One sentence becomes a plan with owners before you finish your coffee. | `feature-1-say-it` |
 | 3 | Rely on it | **A team that checks its own work.** | The reviewer you set up sends it back before you ever see it. | `feature-2-team` |
 | 4 | Rely on it | **It calls you only when it matters.** | The pager reads *All quiet · Nobody needs you.* | `feature-3-pager` |
@@ -176,8 +176,8 @@ Start → Opened reveal should be filmed later from a real project, not faked in
 - **Check:** each shot at 1440, 1280 and 390 px wide. On a phone, the shot stacks under its words and the key text still reads.
 
 ## Where it lives
-The four shots are in `media/core-features/`: `feature-1-say-it`, `feature-2-team`, `feature-3-pager` and
-`feature-4-alive`, each as `.mp4`, `.webm` and `_poster.png`. They were all recorded from the Simulator.
+The five shots are in `media/core-features/`: `feature-5-your-team`, `feature-1-say-it`, `feature-2-team`,
+`feature-3-pager` and `feature-4-alive`, each as `.mp4`, `.webm` and `_poster.png`. They were all recorded from the Simulator.
 `media/core-features/README.md` lists what each one shows, how to redo it and where it differs from the shot
 list above. The differences, and what we did about them:
 - The real pager has no answer buttons; tapping it opens the office that needs you. Panel 3's copy now says
@@ -186,7 +186,10 @@ list above. The differences, and what we did about them:
   *Then press Start*; the Start beats in its shot list are parked until a real project can be filmed.
 - The clips are 8–12 s, with waits time-lapsed. They end on the finished state instead of looping seamlessly,
   so on the page each clip plays once when it scrolls into view and rests on its last frame.
-- Still to shoot: `feature-5-your-team` for the new first panel (shot list above).
+- `feature-5-your-team` (panel 1) is 8.1 s at 1600×1000 and fits its shot list: Mo's panel, *Always check
+  the form on a phone.* typed into Brain at real speed, then a cut to the office's How we work, where Mo → ✓ Bea
+  and the list line reads *Bea signs off Mo (quality)*. The Mo → Bea gate is set through the app's own
+  collaboration API just before the take, because the sim's seed has no gates.
 
 ## How the row reads on the page
 Section line *Design the team once. Then just ask.*, then the five rows. Each row: headline (large, bold),
