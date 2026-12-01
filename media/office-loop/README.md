@@ -1,33 +1,37 @@
-# Office loop — 32 s seamless loop of the busy office
+# Office loop — 22 s seamless loop: ask, a team builds it, done
 
 Real footage of the Studio Simulator (fake backend, no AI), Lemonade Stand office, 1920x1080 at 2x.
 
 | File | What |
 |---|---|
-| `office-loop_1080p.mp4` | H.264, 1920x1080, 30 fps, 32 s — the main asset, loops seamlessly |
+| `office-loop_1080p.mp4` | H.264, 1920x1080, 30 fps, 22 s — the main asset, loops seamlessly |
 | `office-loop_4k.mp4` | H.264, 3840x2160 master (retina capture) |
 | `office-loop_preview.webm` | VP9, 960x540, light preview |
 
-What happens in one loop: the user opens a new chat and types "Add a lemon emoji to the price board" to
-Pixel. Pixel's thinking bubble (…) shows up, Pixel replies "On it". The Front Counter team huddles at the captain's desk (speech
-bubbles), splits the work, types at their desks and walks over to the whiteboard. The captain walks to Pixel and back, and Pixel
-reports "The goal is done." Three agents sleep on the couch (Z's) the whole time, and everyone settles back to idle, which is
-where the loop starts again. The last 0.4 s crossfade into the real frames from just before the start, so looping
-animations (Z's, thinking dots) don't jump.
+What happens in one loop (times approximate):
+
+| Time | Beat |
+|---|---|
+| 0–2.5 s | Fresh chat with Pixel, whiteboard ring at 67%, one robot asleep on the couch |
+| 2.5–4 s | The user types "Build the order form"; Pixel replies "On it — it's on the whiteboard and the team is briefed." |
+| 4–18 s | Both teams work: Front Counter huddles and builds, Back Office reviews and writes it up; robots walk to the whiteboard and to Pixel |
+| ~19 s | Order form ships: ring fills 67% → 100%, both cards tick ✓, the finisher hops, "✓ Order form shipped" toast, Pixel says "The goal is done." |
+| 19–22 s | The done moment holds, then a 0.6 s crossfade back to the start |
 
 ## Remake it
 
 ```
 npm --prefix media/office-loop/capture install
-AI_STUDIO_FAKE_PACE_MS=950 PORT=3568 npm --prefix app run sim      # keep running
-node media/office-loop/capture/record.mjs                          # ~3 min; raw frames -> raw/frames (gitignored)
-node media/office-loop/capture/cut.mjs                             # cuts cycle 1 -> the three files above
-node media/office-loop/capture/sheet.mjs media/office-loop/raw/office-loop_2x_check.mp4 media/office-loop/raw/seam.png 2 946 4x4
+AI_STUDIO_FAKE_PACE_MS=950 PORT=3568 npm --prefix app run sim      # fresh sim; keep running
+node media/office-loop/capture/record.mjs                          # ~90 s; raw frames -> raw/frames (gitignored)
+XFADE_FRAMES=18 node media/office-loop/capture/cut.mjs             # whole take -> the three files above
+node media/office-loop/capture/sheet.mjs media/office-loop/office-loop_1080p.mp4 media/office-loop/raw/sheet.png 45 0 4x4
+node media/office-loop/capture/sheet.mjs media/office-loop/raw/office-loop_2x_check.mp4 media/office-loop/raw/seam.png 4 640 4x3
 ```
 
-- `record.mjs`: 60 s warm-up (the seed's own beats play out) plus a warm-up cycle, then 3 identical 32 s chat cycles recorded via a
-  CDP screencast with no cursor. Env: `WARM_MS`, `CYCLES`, `CYCLE_MS`, `DPR`, `ASK`.
-- `cut.mjs`: resamples one cycle to a constant 30 fps, crossfades the seam and encodes. It also writes `raw/office-loop_2x_check.mp4`
-  (the loop played twice) for checking the seam. Env: `CYCLE`, `FPS`, `XFADE_FRAMES`.
-- At pace 950 the activity ends about 2 s before the next cycle starts. If you change the pace, check with `sheet.mjs` that
-  each cycle ends idle.
+- `record.mjs`: 60 s warm-up (the seed's own beats play out: Price board ships, so the ring sits at 67%), then ONE take recorded
+  via a CDP screencast with no cursor: new chat, ask, wait for "The goal is done.", hold 3 s. A feature ships only once, so
+  restart the sim before each new take. Env: `WARM_MS`, `LEAD_MS`, `HOLD_MS`, `MAX_MS`, `DPR`, `ASK`.
+- `cut.mjs`: resamples the take to a constant 30 fps, crossfades its end into the real frames recorded just before its start and
+  encodes. It also writes `raw/office-loop_2x_check.mp4` (the loop played twice) for checking the seam. Env: `FPS`, `XFADE_FRAMES`.
+- The ask must name an unshipped feature in the sim seed ("Order form") so the fake director links it and the ring moves.
