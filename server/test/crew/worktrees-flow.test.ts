@@ -49,7 +49,7 @@ function studio(plan: object, work: (s: RunSpec) => FakeStep[]) {
   return { h, crew, repo };
 }
 async function settled(h: ReturnType<typeof testApp>, goalId: string) {
-  for (let i = 0; i < 600; i++) {
+  for (const end = Date.now() + 20_000; Date.now() < end; ) {
     const g = (await h.call('GET', `/projects/aurora/work/${goalId}`)).body;
     if (g.status !== 'running') {
       await new Promise((r) => setTimeout(r, 30)); // let checkouts be put away
@@ -62,7 +62,8 @@ async function settled(h: ReturnType<typeof testApp>, goalId: string) {
 /** Poll until the goal's item `n` matches. */
 type Item = { id: string; agentId: string; note: string; workspace: { cwd: string } };
 async function itemWith(h: ReturnType<typeof testApp>, goalId: string, n: number, ok: (i: Item) => boolean) {
-  for (let i = 0; i < 600; i++) {
+  // A wall-clock deadline, not a loop count: under a full parallel suite each poll can take far longer than 10ms.
+  for (const end = Date.now() + 20_000; Date.now() < end; ) {
     const it = (await h.call('GET', `/projects/aurora/work/${goalId}`)).body.items[n] as Item | undefined;
     if (it && ok(it)) return it;
     await new Promise((r) => setTimeout(r, 10));
