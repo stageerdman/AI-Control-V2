@@ -3,7 +3,8 @@
 //! `ensure_running` reuses a server that already answers `/health` on the port, otherwise
 //! spawns `npm --prefix <server> start` (no file watcher — a long-running app must not restart
 //! when files change) in its own process group and polls `/health`
-//! until it is ready (or times out / the child dies). `stop` terminates the whole group.
+//! until it is ready (or times out / the child dies). A timeout never kills a live server: slow is
+//! not dead, and killing it would orphan its agents. Only `stop` (Quit) terminates the whole group.
 //! A tiny shell watchdog in the same group kills the server if the app itself dies hard.
 //!
 //! One backend per data dir: the server takes `<data dir>/server.lock {pid, port}` and a second one
@@ -24,7 +25,6 @@ use std::time::{Duration, Instant};
 const DEFAULT_PORT: u16 = 4319;
 const START_TIMEOUT: Duration = Duration::from_secs(30);
 const POLL_EVERY: Duration = Duration::from_millis(250);
-const STOP_GRACE: Duration = Duration::from_secs(3);
 /// On Quit the server pauses its agents and ends what they started (≈4 s at worst); past this
 /// the app force-stops the group and exits anyway (design: "after 5 s, the app quits anyway").
 const QUIT_DEADLINE: Duration = Duration::from_secs(5);
@@ -173,14 +173,13 @@ impl Backend {
                 }
             }
             if Instant::now() >= deadline {
-                if let Some(c) = child.take() {
-                    kill_group(c, STOP_GRACE);
-                }
+                // Alive but silent = busy (a blocked event loop under heavy load), not dead. Killing it
+                // here SIGKILLed a busy server and orphaned its agents; keep it and let Retry wait again.
+                // A server that really dies is respawned (supervisor, or the next ensure_running).
                 return Err(format!(
-                    "The server didn't answer on port {} within {}s.\n{}",
+                    "The studio is busy and hasn't answered on port {} for {}s. It's still running — Retry to keep waiting.",
                     self.port(),
                     self.start_timeout.as_secs(),
-                    self.log_tail()
                 ));
             }
             sleep(POLL_EVERY);
@@ -534,6 +533,21 @@ mod tests {
         kill_group(c, Duration::from_millis(300));
         assert!(t0.elapsed() >= Duration::from_millis(300));
         sleep(Duration::from_millis(100));
+        assert!(!group_alive(pgid));
+    }
+
+    #[test]
+    fn a_live_but_silent_server_is_kept_not_killed() {
+        let home = temp_home("busy");
+        let b = backend_at(&home, 1); // port 1 never answers: a server too busy to reply
+        let c = group_running("while :; do sleep 0.05; done");
+        let pgid = c.id() as libc::pid_t;
+        *b.child.lock().unwrap() = Some(c);
+        let err = b.ensure_running().err().expect("no answer within the timeout");
+        assert!(err.contains("busy"), "{err}");
+        assert!(group_alive(pgid), "the busy server was not killed");
+        assert!(b.child.lock().unwrap().is_some(), "still ours, so Retry waits on it again");
+        b.stop();
         assert!(!group_alive(pgid));
     }
 
