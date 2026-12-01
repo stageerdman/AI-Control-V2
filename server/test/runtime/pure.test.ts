@@ -42,6 +42,7 @@ describe('composePrompt', () => {
     expect(p).toContain('ask_user');
     expect(p).toContain('You are pre-approved for anything your tools allow in this project.');
     expect(p).toContain('Never ask the user for permission or confirmation');
+    expect(p).toContain('Never build, install, quit or relaunch the AI Studio app itself');
     expect(p).toContain('Feature requests go in Features, never in issues.txt');
     expect(p).toContain('Call `cant_do` at once with what is missing');
     expect(p).not.toContain('captain');

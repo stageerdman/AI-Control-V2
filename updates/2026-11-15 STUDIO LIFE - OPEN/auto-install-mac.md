@@ -25,6 +25,13 @@
   line is `done` or `failed`.
 
 ## Things to know
+- **Never mid-work (2026-12-01).** Each install ran `npm install`, `tauri build` and replaced
+  `/Applications/AI Studio.app` while agents were working, which interrupted them. Now, if any agent session is
+  running when a merge lands, the update is **held**: the app shows "A newer AI Studio is waiting". The
+  backend checks again every so often and installs once no session is running (or on the next start). Agents
+  can't run the installer: it refuses any process that has the studio's `AI_STUDIO_OWNER` tag, and their shared
+  rules say never to build, install or relaunch the studio app. Tests: `server/test/self-install`
+  ("never while agents work"), `app/scripts/install-mac/plan.test.mjs`, `app/src/shell/build.test.ts`.
 - **If the app is open during an install,** it keeps running the old build until you quit it (⌘Q) and reopen it.
   The installer doesn't quit it for you, because quitting stops the backend and every agent that's running.
   Next step: show "New build installed — Restart" in the app.

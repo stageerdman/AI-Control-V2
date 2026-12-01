@@ -1,9 +1,9 @@
 /* Self-install: merges into AI Studio's own project (and only those) run the installer, one at a time,
-   with merges that land meanwhile folded into a single extra run. */
+   with merges that land meanwhile folded into a single extra run — and never while agents work. */
 import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Store } from '../../src/db/store.ts';
 import { createBus, type StoredEvent } from '../../src/events/bus.ts';
 import {
@@ -23,7 +23,7 @@ const merged = (scopeId: string, type = 'item.merged'): StoredEvent => ({
   at: '',
 });
 
-function harness(exitCode: number | Error = 0, isBehind: () => boolean = () => false) {
+function harness(exitCode: number | Error = 0, isBehind: () => boolean = () => false, busy = { now: false }) {
   const bus = createBus();
   const logs: string[] = [];
   let runs = 0;
@@ -35,10 +35,19 @@ function harness(exitCode: number | Error = 0, isBehind: () => boolean = () => f
     });
   };
   const log = { info: (_: object, m: string) => logs.push(m), error: (_: object, m: string) => logs.push(m) };
-  const si = createSelfInstall({ bus, isStudio: (id) => id === 'p-studio', isBehind, install, log });
-  const tick = () => new Promise((r) => setTimeout(r, 0));
-  return { bus, si, logs, runs: () => runs, finish: () => finish(), tick };
+  const si = createSelfInstall({
+    bus,
+    isStudio: (id) => id === 'p-studio',
+    isBehind,
+    install,
+    isBusy: () => busy.now,
+    recheckMs: RECHECK_MS,
+    log,
+  });
+  const tick = () => new Promise((r) => setImmediate(r));
+  return { bus, si, logs, busy, runs: () => runs, finish: () => finish(), tick };
 }
+const RECHECK_MS = 1000;
 
 describe('self-install', () => {
   it('runs on a merge into AI Studio only, never for other projects or other events', async () => {
@@ -92,6 +101,60 @@ describe('self-install', () => {
     h.finish();
     await h.tick();
     expect(h.runs()).toBe(2);
+  });
+
+  /* the bug: every merge rebuilt and swapped the app while agents were working, interrupting them */
+  describe('never while agents work', () => {
+    beforeEach(() => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }));
+    afterEach(() => vi.useRealTimers());
+
+    it('a merge during active work is held, and installs once, when everything is idle', async () => {
+      const h = harness(0, () => false, { now: true });
+      h.bus.publish(merged('p-studio'));
+      h.bus.publish(merged('p-studio')); // more merges while held: still one install
+      vi.advanceTimersByTime(RECHECK_MS * 5);
+      expect(h.runs()).toBe(0);
+      expect(h.si.status()?.state).toBe('held');
+      h.busy.now = false;
+      vi.advanceTimersByTime(RECHECK_MS);
+      expect(h.runs()).toBe(1);
+      h.finish();
+      await h.tick();
+      vi.advanceTimersByTime(RECHECK_MS * 5);
+      expect(h.runs()).toBe(1);
+      expect(h.si.status()?.state).toBe('installed');
+    });
+
+    it('a catch-up on start waits too', () => {
+      const h = harness(0, () => true, { now: true });
+      expect(h.runs()).toBe(0);
+      h.busy.now = false;
+      vi.advanceTimersByTime(RECHECK_MS);
+      expect(h.runs()).toBe(1);
+    });
+
+    it('a merge during an install, with agents working by its end, is held instead of run back to back', async () => {
+      const h = harness();
+      h.bus.publish(merged('p-studio'));
+      h.bus.publish(merged('p-studio'));
+      h.busy.now = true;
+      h.finish();
+      await h.tick();
+      expect(h.runs()).toBe(1);
+      expect(h.si.status()?.state).toBe('held');
+      h.busy.now = false;
+      vi.advanceTimersByTime(RECHECK_MS);
+      expect(h.runs()).toBe(2);
+    });
+
+    it('stop() drops a held install', () => {
+      const h = harness(0, () => false, { now: true });
+      h.bus.publish(merged('p-studio'));
+      h.si.stop();
+      h.busy.now = false;
+      vi.advanceTimersByTime(RECHECK_MS * 5);
+      expect(h.runs()).toBe(0);
+    });
   });
 
   it('a failing staleness check is logged and never stops the backend', () => {

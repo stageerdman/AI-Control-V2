@@ -13,7 +13,7 @@ export type ServerHealth = {
 export type BuildReport = {
   running: string;
   installed: { commit: string; at?: string } | null;
-  install: { state: 'installing' | 'installed' | 'failed'; at: string; error?: string } | null;
+  install: { state: 'held' | 'installing' | 'installed' | 'failed'; at: string; error?: string } | null;
 };
 
 /* ---------- the Cast ---------- */

@@ -7,12 +7,19 @@ import {
   namesProduct,
   needsDeps,
   parseLsDump,
+  startedByAgent,
   targetDirs,
   trashName,
   uniqueCopies,
 } from './plan.mjs';
 
 describe('Mac installer plan', () => {
+  it('knows an agent started it by the studio tag (the backend runs it untagged)', () => {
+    expect(startedByAgent({ AI_STUDIO_OWNER: 'abc123' })).toBe(true);
+    expect(startedByAgent({ PATH: '/bin' })).toBe(false);
+    expect(startedByAgent({ AI_STUDIO_OWNER: '' })).toBe(false);
+  });
+
   it('installs into /Applications under the product name', () => {
     expect(installPath('AI Studio')).toBe('/Applications/AI Studio.app');
   });

@@ -151,6 +151,9 @@ export function createRunning(
     return stopped;
   }
 
-  return { add, watch, list, cancel, stop, size: () => entries.size };
+  /** Is any agent at work anywhere? Code runs live under sessions, so sessions alone tell; apps don't count. */
+  const busy = () => [...entries.values()].some((e) => e.item.kind === 'session');
+
+  return { add, watch, list, cancel, stop, busy, size: () => entries.size };
 }
 export type Running = ReturnType<typeof createRunning>;
