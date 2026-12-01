@@ -394,7 +394,9 @@ export function createThreads(deps: {
           .map((i) => ({ text: clip(i.text, 120), owner: name(i.agentId), status: i.status })),
       })),
       finishedGoals: finished.map((g) => ({ goal: clip(g.text, 200), status: g.status })),
+      /* with its id, so add_goal can link the feature a goal builds without a features lookup first */
       features: deps.features.repo.list(p.id).map((f) => ({
+        id: f.id,
         name: f.name,
         status: f.status,
         ...(f.pct === null ? {} : { pct: f.pct }),

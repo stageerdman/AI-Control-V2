@@ -103,7 +103,7 @@ describe('project conversations (threads)', () => {
       (spec.task.split('\n')[0] as string).replace('Studio summary right now: ', ''),
     );
     expect(summary.features).toEqual([
-      { name: 'Voice search', status: 'now', pct: 72, owner: 'Pixel Pete', description: '' },
+      { id: 'f-voice-search', name: 'Voice search', status: 'now', pct: 72, owner: 'Pixel Pete', description: '' },
     ]);
     expect(summary).toMatchObject({ whiteboard: [], health: null, openQuestions: [] });
     // F3 live: without the staffing the orchestrator told a staffed project "I don't see a team yet"

@@ -127,26 +127,69 @@ export function fakeDirector(said: string): { reply: string; goal: string | null
   return { reply: `Got it — “${t.slice(0, 200)}”. (A scripted reply: AI_STUDIO_RUNNER=fake.)`, goal: null };
 }
 
-/** The first captain or specialist in the director's summary: who the fake director gives a goal to. */
-function firstOwner(task: string): string | null {
+type DirectorSummary = {
+  people?: {
+    teams?: { captain: string | null; reporter?: boolean }[];
+    specialists?: { name: string }[];
+  };
+  features?: { id?: string; name: string; status: string }[];
+};
+function directorSummary(task: string): DirectorSummary {
   try {
-    const now = JSON.parse(task.split('\n')[0]?.replace('Studio summary right now: ', '') ?? '') as {
-      people?: { teams?: { captain: string | null }[]; specialists?: { name: string }[] };
-    };
-    return now.people?.teams?.find((t) => t.captain)?.captain ?? now.people?.specialists?.[0]?.name ?? null;
+    return JSON.parse(task.split('\n')[0]?.replace('Studio summary right now: ', '') ?? '') as DirectorSummary;
   } catch {
-    return null;
+    return {};
   }
 }
+const RESEARCH = /\b(research|compare|investigate|find out|write up|review|status of)\b/i;
+/** A brief that makes a reporter's run file its write-up (the fake brain files a report when it sees file_report). */
+const reportBrief = (what: string, q: string) =>
+  `${what} File it with the file_report tool (question: ${JSON.stringify(q.slice(0, 200))}).`;
 
-/** The fake director's turn: a goal goes on the whiteboard with add_goal (one task), then the reply. */
+/** The fake director's turn: a goal goes on the whiteboard with add_goal, then the reply. A building goal
+    gets one task per team captain (a reporting team reviews it and writes it up, alongside) and links the
+    unshipped feature it names, so finishing it ships that feature; research goes to the reporting team. */
 function fakeDirectorTurn(task: string, said: string): FakeStep[] {
   const d = fakeDirector(said);
-  const owner = d.goal ? firstOwner(task) : null;
+  const now = directorSummary(task);
+  const teams = (now.people?.teams ?? []).filter((t) => t.captain);
+  const reporters = teams.filter((t) => t.reporter);
+  const builders = teams.filter((t) => !t.reporter);
+  const lone = now.people?.specialists?.[0]?.name ?? null;
+  let tasks: { text: string; owner: string; brief?: string; parallel?: boolean }[] = [];
+  if (d.goal) {
+    const g = d.goal;
+    if (RESEARCH.test(g) && reporters[0])
+      tasks = [{ text: g, owner: reporters[0].captain as string, brief: reportBrief(`Answer: ${g}.`, g) }];
+    else {
+      tasks = builders.map((t) => ({ text: g, owner: t.captain as string }));
+      if (!tasks.length && lone) tasks = [{ text: g, owner: lone }];
+      if (tasks.length)
+        for (const t of reporters)
+          tasks.push({
+            text: `Review it and write it up`,
+            owner: t.captain as string,
+            brief: reportBrief(`Review "${g}" as it is built and write up what shipped.`, g),
+            parallel: true,
+          });
+      else tasks = reporters.slice(0, 1).map((t) => ({ text: g, owner: t.captain as string }));
+    }
+  }
+  const named = d.goal?.toLowerCase() ?? '';
+  const feature = now.features?.find(
+    (f) => f.id && f.status !== 'shipped' && named.includes(f.name.toLowerCase()),
+  );
   const add: FakeStep[] =
-    d.goal && owner ? [{ tool: 'add_goal', args: { text: d.goal, tasks: [{ text: d.goal, owner }] } }] : [];
+    d.goal && tasks.length
+      ? [
+          {
+            tool: 'add_goal',
+            args: { text: d.goal, tasks, ...(feature && !RESEARCH.test(d.goal) ? { feature: feature.id } : {}) },
+          },
+        ]
+      : [];
   const reply =
-    d.goal && !owner ? 'Nobody staffs this project yet — add a team or a specialist first.' : d.reply;
+    d.goal && !tasks.length ? 'Nobody staffs this project yet — add a team or a specialist first.' : d.reply;
   return [...add, { result: reply }];
 }
 
@@ -354,13 +397,17 @@ export function fakeBrain(spec: RunSpec): FakeStep[] {
       const mates = (team?.members ?? []).filter((m) => !m.captain).slice(0, 2);
       if (!mates.length || /\b(typo|tiny|quick fix)\b/i.test(item))
         return answer({ mode: 'self', summary: 'Small enough — I’ll do it myself.', subtasks: [] });
+      /* a write-up item: the last teammate (the writer) files the report the brief asks for */
+      const files = /file_report \(question: "[^"]{1,200}"\)/.exec(field<string>(t, 'Brief:') ?? '')?.[0];
       return answer({
         mode: 'team',
         summary: `${mates.map((m) => m.name).join(' and ')} each take a part; I pull it together.`,
         subtasks: mates.map((m, i) => ({
           text: `Part ${i + 1} of: ${item}`.slice(0, 300),
           assignee: m.id,
-          brief: `Build part ${i + 1} of "${item}" (${m.job || 'your job on the team'}).`,
+          brief:
+            `Build part ${i + 1} of "${item}" (${m.job || 'your job on the team'}).` +
+            (files && i === mates.length - 1 ? ` Then file the write-up with the ${files}.` : ''),
           parallel: true,
         })),
       });
