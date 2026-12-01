@@ -1,19 +1,53 @@
-# Core features: four panels for the main page
+# Core features: five panels for the main page
 
-These four panels sit under the hero (*Ask once. A whole team ships it.*). Each one is a single row on the
+These panels sit under the hero (*Ask once. A whole team ships it.*). Each one is a single row on the
 website: words on one side and one feature-focused shot on the other, alternating left and right.
-They follow the story order from `story-brief.md`: **the ask → the team → the quiet → the payoff.**
 
-| # | Headline | The wow moment |
-|---|---|---|
-| 1 | **Just say it.** | One sentence becomes a plan with owners before you finish your coffee. |
-| 2 | **A team that checks its own work.** | A reviewer sends it back before you ever see it. |
-| 3 | **It calls you only when it matters.** | The pager reads *All quiet · Nobody needs you.* |
-| 4 | **Watch it come alive. Then press Start.** | The ring hits 100%, a robot hops, and the thing it built opens. |
+**The idea under all of them (from the user):** each specialist is yours to shape, and so is the way the work
+flows. You put your effort into designing great agents and a good process *once*, and then you rely on the
+process. "Ask once" is the payoff of that investment, not a magic trick.
 
-**Cut on purpose:** *Your cast, your rules, your keys* (Tinker, principles, the Key Cabinet). It's a real
-strength, but it's about control, not outcome, and a fifth panel would dilute the story. It belongs on a later
-"For people who like to tinker" page.
+So the row tells three beats, in this order: **design it once → ask once → rely on it.**
+
+| Page order | Beat | Headline | The wow moment | Shot |
+|---|---|---|---|---|
+| 1 | Design it once | **Your team, built your way.** | You open one specialist, change how they think, and draw the review step their work must pass. | `feature-5-your-team` (to shoot) |
+| 2 | Ask once | **Just say it.** | One sentence becomes a plan with owners before you finish your coffee. | `feature-1-say-it` |
+| 3 | Rely on it | **A team that checks its own work.** | The reviewer you set up sends it back before you ever see it. | `feature-2-team` |
+| 4 | Rely on it | **It calls you only when it matters.** | The pager reads *All quiet · Nobody needs you.* | `feature-3-pager` |
+| 5 | Rely on it | **Watch it come alive.** | The ring hits 100%, a robot hops, and someone is still napping on the couch. | `feature-4-alive` |
+
+**Brought back on purpose:** *Your cast, your rules* was cut in the first draft as "control, not outcome".
+That was wrong. The user's own words make it the reason the rest works: the team is reliable *because* you
+designed it. The Key Cabinet stays off the main page (it's setup, not story).
+
+**Section line above the row:** *Design the team once. Then just ask.*
+
+---
+
+## 0 · Your team, built your way. *(first on the page)*
+
+**One-liner:** Shape every specialist and the way they work together. Do it once, then trust it.
+
+**Copy:** Every agent is yours to tune: how they think, what tools they can use and which team they sit on.
+Draw how the work moves: who builds, who reviews, and what has to pass before it lands. It's the one job
+worth doing carefully, because after that the studio follows it every time.
+
+**Wow moment:** One specialist's card opens, a line in their **Brain** changes, and then the **How we work**
+flow shows the review step their work must pass.
+
+### Shot list for Shutter
+- **Source:** the Simulator, demo seed. The Cast page with one agent's panel open (`AgentPanel`: name, Brain,
+  tools, teams), then the office's **How we work** flow (`WorkflowEditor`) for the order-form team.
+- **Format:** a 6–8 s muted clip + poster. 16:10, 2x, 1600×1000. `feature-5-your-team.{mp4,webm}` + `_poster.png`.
+- **Frame:** tight on the agent's panel, the robot and the Brain text. No sidebar and no window chrome.
+- **Beats:**
+  1. 0–2 s: the agent panel for the builder, with their robot and the Brain field.
+  2. 2–4 s: one short line is typed into Brain at real speed, e.g. *"Always check the form on a phone."*
+  3. 4–6.5 s: cut to How we work, with the builder → reviewer step and its gate clearly visible.
+  4. 6.5–8 s: hold.
+- **Poster still:** the agent panel with the new Brain line visible.
+- **Must read at 720 px wide:** the agent's name, the Brain line and the gate label.
 
 ---
 
@@ -47,11 +81,11 @@ each one to the right person on the team. You said it once, and that's the last 
 
 ## 2 · A team that checks its own work.
 
-**One-liner:** One builds, another reviews, and it only lands when it's right.
+**One-liner:** One builds, another reviews by your rules, and it only lands when it's right.
 
-**Copy:** Behind every task is a small team. Captains split the work, specialists build side by side in their
-own copies of your project, and a reviewer signs off or sends it back with notes. When it's good, it's
-merged into your real git project on your Mac. You get finished work, not a draft to babysit.
+**Copy:** Behind every task is the team you designed. Captains split the work, specialists build side by side
+in their own copies of your project, and the reviewer you chose signs off or sends it back with notes. When
+it's good, it's merged into your real git project on your Mac. You get finished work, not a draft to babysit.
 
 **Wow moment:** The amber **↩ sent back** badge, followed by a fix and a green **✓ signed**. The catch happens without you.
 
@@ -78,11 +112,11 @@ merged into your real git project on your Mac. You get finished work, not a draf
 
 **One-liner:** One pager for every project. Most of the time it says: *Nobody needs you.*
 
-**Copy:** You don't have to watch over anything. When the team really needs you, the pager lights up with a
-plain question and answers you can tap. Otherwise it stays quiet, and nothing gets stuck in silence, because
-a stalled task says so on its own. Go make dinner. The studio will call you.
+**Copy:** You don't have to watch over anything. When the team really needs you, the pager lights up and
+tells you who needs you and where. One tap takes you straight to the question. Otherwise it stays quiet, and
+nothing gets stuck in silence, because a stalled task says so on its own. Go make dinner. The studio will call you.
 
-**Wow moment:** The calm of *All quiet · Nobody needs you*, then one ask with two tap-to-answer buttons, answered in one tap.
+**Wow moment:** The calm of *All quiet · Nobody needs you*, then *Pixel needs you*, and one tap opens that office.
 
 ### Shot list for Shutter
 - **Source:** the Simulator with an agent question that has options (the sim's `ask` with `options`).
@@ -99,16 +133,20 @@ a stalled task says so on its own. Go make dinner. The studio will call you.
 
 ---
 
-## 4 · Watch it come alive. Then press Start.
+## 4 · Watch it come alive.
 
-**One-liner:** No scrolling logs. A living office shows the work, and one button opens what it built.
+**One-liner:** No scrolling logs. A living office shows the work while it happens.
 
 **Copy:** See who's busy, how far along it is and what just shipped, at a glance. The ring on the whiteboard
-fills, a report lands in the tray, and someone always naps on the couch. When it's done, press **Start** and
-the app or site opens, built and running on your Mac, from your Claude subscription. No API key needed.
+fills, reports land in the tray, and someone always naps on the couch. When it's done, press **Start** to open
+what was built, running on your Mac, from your Claude subscription. No API key needed.
 
-**Wow moment:** The ring fills to **100%**, the finishing robot hops, the tray badge ticks up, and then **Start → Opened**
-with the finished order form on screen.
+**Wow moment:** The ring fills to **100%** while the team works and the sleeper keeps sleeping.
+
+**Decision (Steve):** the headline no longer says *Then press Start*, because the clip can't show it honestly
+(the Simulator's sample projects have no start command, so Start only shows a "nobody has recorded how to
+start this app" notice). Start stays as one sentence in the copy, because it's real in the product. A real
+Start → Opened reveal should be filmed later from a real project, not faked in the sim.
 
 ### Shot list for Shutter
 - **Source:** the Simulator for the office part, and the real order-form page the demo builds for the reveal.
@@ -141,13 +179,17 @@ with the finished order form on screen.
 The four shots are in `media/core-features/`: `feature-1-say-it`, `feature-2-team`, `feature-3-pager` and
 `feature-4-alive`, each as `.mp4`, `.webm` and `_poster.png`. They were all recorded from the Simulator.
 `media/core-features/README.md` lists what each one shows, how to redo it and where it differs from the shot
-list above. The main differences:
-- The real pager has no answer buttons; tapping it opens the office that needs you. Panel 3's copy
-  ("answers you can tap") should say that instead.
-- Panel 4 ends at the 100% ring, because Start in the sim has no app to open.
-- The clips are 8–12 s, with waits time-lapsed.
+list above. The differences, and what we did about them:
+- The real pager has no answer buttons; tapping it opens the office that needs you. Panel 3's copy now says
+  exactly that.
+- Panel 4 ends at the 100% ring, because Start in the sim has no app to open. Panel 4's headline dropped
+  *Then press Start*; the Start beats in its shot list are parked until a real project can be filmed.
+- The clips are 8–12 s, with waits time-lapsed. They end on the finished state instead of looping seamlessly,
+  so on the page each clip plays once when it scrolls into view and rests on its last frame.
+- Still to shoot: `feature-5-your-team` for the new first panel (shot list above).
 
 ## How the row reads on the page
-Headline (large, bold), one-liner (medium, the wow line), then the copy (regular, three sentences max),
-next to the shot. Panels 1 and 3 have the shot on the right; panels 2 and 4 have it on the left.
-After panel 4, the page ends on the Start button's line: **"Press Start. It runs."**
+Section line *Design the team once. Then just ask.*, then the five rows. Each row: headline (large, bold),
+one-liner (medium, the wow line), then the copy (regular, three sentences max), next to the shot. Shots
+alternate right, left, right, left, right. After the last panel, the page ends on:
+**"Design it once. Rely on it every day."**
