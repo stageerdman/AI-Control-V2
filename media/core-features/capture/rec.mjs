@@ -67,8 +67,28 @@ cdp.on('Page.screencastFrame', async (f) => {
   }
   cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
 });
+/* CLIP="x,y,w,h" (CSS px): instead of the screencast (which delivers 1x frames), take back-to-back device-pixel
+   screenshots of just that region — sharp at DPR 2–3 for close-ups, ~10–20 fps for a small region. */
+const CLIP = env('CLIP', '')
+  ? (([x, y, width, height]) => ({ x, y, width, height }))(env('CLIP', '').split(',').map(Number))
+  : null;
+let loop = null;
 const start = async () => {
   recording = true;
+  if (CLIP) {
+    loop = (async () => {
+      while (recording) {
+        const t = Date.now() / 1000;
+        const buf = await page.screenshot({ clip: CLIP, type: 'jpeg', quality: 92, animations: 'allow', caret: 'initial' });
+        const file = `f${String(frames.length).padStart(5, '0')}.jpg`;
+        writeFileSync(OUT + file, buf);
+        frames.push({ file, t });
+      }
+    })();
+    await page.waitForTimeout(300);
+    mark('start');
+    return;
+  }
   await cdp.send('Page.startScreencast', {
     format: 'jpeg',
     quality: 92,
@@ -94,6 +114,10 @@ if (SCENE === 'say') {
   mark('sent');
   await page.waitForTimeout(Number(env('AFTER_MS', 9000)));
 } else if (SCENE === 'team') {
+  /* past both demo beats first: two goals starting at once trip each other up in the sim */
+  await page.waitForTimeout(Number(env('WARM_MS', 68000)));
+  await page.getByText('New chat', { exact: false }).first().click();
+  await page.waitForTimeout(800);
   const before = await api('GET', '/projects/lemonade/collaboration');
   console.log('collaboration before:', JSON.stringify(before).slice(0, 600));
   const c = { ...(before.collaboration ?? before) };
@@ -108,18 +132,25 @@ if (SCENE === 'say') {
   c.maxSendBacks = 2;
   const res = await api('PUT', '/projects/lemonade/collaboration', c);
   console.log('collaboration set:', JSON.stringify(res).slice(0, 600));
+  await page.mouse.click(660, 290);
   await page.waitForTimeout(1500);
   await start();
   await send(env('ASK', 'Build the order form'));
   mark('sent');
-  await page.waitForTimeout(3000);
-  if (env('ZOOM', '1') === '1') {
-    await page.mouse.click(660, 290);
-    mark('zoom');
-  }
-  const ok = await waitText('The goal is done.', Number(env('MAX_MS', 90000)));
-  log(ok ? 'done' : 'done not seen');
-  mark('done');
+  /* the sign-off face on the task row: amber ↩ (sent back), then full colour ✓ (signed) */
+  const seen = (sel) =>
+    page
+      .locator(sel)
+      .first()
+      .waitFor({ timeout: Number(env('MAX_MS', 90000)) })
+      .then(() => true)
+      .catch(() => false);
+  log((await seen('.so-face.s-sent-back')) ? 'sent back' : 'sent back not seen');
+  mark('sentBack');
+  await page.screenshot({ path: OUT + 'sentback.png' });
+  log((await seen('.so-face.s-signed')) ? 'signed' : 'signed not seen');
+  mark('signed');
+  marks.soBox = await page.locator('.so-face.s-signed').first().boundingBox().catch(() => null);
   await page.waitForTimeout(3000);
 } else if (SCENE === 'pager') {
   /* the pager shows OTHER offices' asks: you sit in Lemonade Stand, Recipe Box's director asks you something */
@@ -166,8 +197,10 @@ if (SCENE === 'say') {
 } else throw new Error('unknown SCENE ' + SCENE);
 
 mark('end');
-await cdp.send('Page.stopScreencast');
 recording = false;
+if (loop) await loop;
+else await cdp.send('Page.stopScreencast');
+marks.clip = CLIP;
 await page.screenshot({ path: OUT + 'last.png' });
 writeFileSync(OUT + 'frames.json', JSON.stringify({ frames, marks, dpr: DPR }, null, 1));
 const span = frames.length ? frames.at(-1).t - frames[0].t : 0;

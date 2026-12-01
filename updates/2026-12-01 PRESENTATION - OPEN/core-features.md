@@ -137,6 +137,16 @@ with the finished order form on screen.
 - **Size:** each MP4 under 2 MB, with a WebM next to it. Add `poster=` to each video tag.
 - **Check:** each shot at 1440, 1280 and 390 px wide. On a phone, the shot stacks under its words and the key text still reads.
 
+## Where it lives
+The four shots are in `media/core-features/`: `feature-1-say-it`, `feature-2-team`, `feature-3-pager` and
+`feature-4-alive`, each as `.mp4`, `.webm` and `_poster.png`. They were all recorded from the Simulator.
+`media/core-features/README.md` lists what each one shows, how to redo it and where it differs from the shot
+list above. The main differences:
+- The real pager has no answer buttons; tapping it opens the office that needs you. Panel 3's copy
+  ("answers you can tap") should say that instead.
+- Panel 4 ends at the 100% ring, because Start in the sim has no app to open.
+- The clips are 8–12 s, with waits time-lapsed.
+
 ## How the row reads on the page
 Headline (large, bold), one-liner (medium, the wow line), then the copy (regular, three sentences max),
 next to the shot. Panels 1 and 3 have the shot on the right; panels 2 and 4 have it on the left.
