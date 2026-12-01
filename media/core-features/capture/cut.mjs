@@ -61,6 +61,18 @@ const SCENES = {
     ],
     poster: (m) => m.done + 2.2,
   },
+  /* 2x clips of two views (frames already framed, two sizes): Mo's panel → new Brain line typed → How we work,
+     Mo → ✓ Bea. crop null = keep each frame whole and scale it to size. */
+  yours: {
+    name: 'feature-5-your-team',
+    crop: null,
+    size: [1600, 1000],
+    segs: (m) => [
+      [m.type - 1.9, m.typed + 0.7, 1],
+      [m.how, m.how + 3.2, 1],
+    ],
+    poster: (m) => m.typed + 0.6,
+  },
 };
 
 function run(args, label) {
@@ -91,9 +103,9 @@ for (const [scene, s] of Object.entries(SCENES)) {
   times.forEach((t, i) => linkSync(IN + at(t), SEQ + `s${String(i).padStart(5, '0')}.jpg`));
   console.log(`${scene}: ${times.length} frames, ${(times.length / FPS).toFixed(1)} s`);
 
-  const [cw, ch, cx, cy] = s.crop;
   const [w, h] = s.size;
-  const vf = `crop=${cw}:${ch}:${cx}:${cy},scale=${w}:${h}:flags=lanczos,setsar=1`;
+  const crop = s.crop ? `crop=${s.crop[0]}:${s.crop[1]}:${s.crop[2]}:${s.crop[3]},` : '';
+  const vf = `${crop}scale=${w}:${h}:flags=lanczos,setsar=1`;
   const input = ['-framerate', String(FPS), '-i', SEQ + 's%05d.jpg', '-vf', vf, '-an'];
   run(
     [...input, '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', OUT + s.name + '.mp4'],

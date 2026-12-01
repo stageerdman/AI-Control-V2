@@ -1,5 +1,5 @@
 /* Records one core-feature panel from a FRESH Studio Simulator run as timestamped JPEG frames (CDP screencast).
-   SCENE=say|team|pager|alive  → frames in ../raw/<scene>/ plus frames.json with { frames, marks, dpr }.
+   SCENE=say|team|pager|alive|yours  → frames in ../raw/<scene>/ plus frames.json with { frames, marks, dpr }.
    Each scene changes sim state for good (a goal ships once), so restart the sim before each scene:
      npm --prefix app run sim        (in another terminal; serves http://127.0.0.1:3568/)
      SCENE=say node rec.mjs
@@ -28,11 +28,15 @@ const api = async (method, path, body) => {
 };
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: DPR });
-await page.goto(BASE);
+/* "yours" frames two views tight at 1280x900 (agent panel, then How we work); the rest use the full office */
+const VW = SCENE === 'yours' ? [1280, 800] : [1920, 1080];
+const page = await browser.newPage({ viewport: { width: VW[0], height: VW[1] }, deviceScaleFactor: DPR });
+await page.goto(SCENE === 'yours' ? BASE + '#cast/agent/a-mo' : BASE);
 await page.waitForTimeout(1500);
-await page.getByText('Lemonade Stand', { exact: true }).first().click();
-await page.addStyleTag({ content: '*{caret-color:transparent !important}' });
+if (SCENE !== 'yours') {
+  await page.getByText('Lemonade Stand', { exact: true }).first().click();
+  await page.addStyleTag({ content: '*{caret-color:transparent !important}' });
+}
 
 const t0 = Date.now();
 const log = (m) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s] ${m}`);
@@ -69,7 +73,7 @@ cdp.on('Page.screencastFrame', async (f) => {
 });
 /* CLIP="x,y,w,h" (CSS px): instead of the screencast (which delivers 1x frames), take back-to-back device-pixel
    screenshots of just that region — sharp at DPR 2–3 for close-ups, ~10–20 fps for a small region. */
-const CLIP = env('CLIP', '')
+let CLIP = env('CLIP', '')
   ? (([x, y, width, height]) => ({ x, y, width, height }))(env('CLIP', '').split(',').map(Number))
   : null;
 let loop = null;
@@ -79,7 +83,10 @@ const start = async () => {
     loop = (async () => {
       while (recording) {
         const t = Date.now() / 1000;
-        const buf = await page.screenshot({ clip: CLIP, type: 'jpeg', quality: 92, animations: 'allow', caret: 'initial' });
+        const buf = await page
+          .screenshot({ clip: CLIP, type: 'jpeg', quality: 92, animations: 'allow', caret: 'initial' })
+          .catch(() => null); // a shot taken mid-navigation can fail; skip it
+        if (!buf) continue;
         const file = `f${String(frames.length).padStart(5, '0')}.jpg`;
         writeFileSync(OUT + file, buf);
         frames.push({ file, t });
@@ -194,6 +201,41 @@ if (SCENE === 'say') {
   await page.mouse.click(1370, 1049);
   mark('start-pressed');
   await page.waitForTimeout(5000);
+} else if (SCENE === 'yours') {
+  /* Mo (Front Counter's captain, the order-form builder) gets a new Brain line; then the office's How we work
+     shows its work going to Bea for a quality sign-off. Clip rects are CSS px at 1280x800; frames are 2x. */
+  const gate = await api('GET', '/projects/lemonade/collaboration');
+  const c = { ...(gate.collaboration ?? gate) };
+  c.gates = [{ after: 'a-mo', reviewer: 'a-bea', kind: 'quality', why: 'Bea checks every screen on a phone.' }];
+  await api('PUT', '/projects/lemonade/collaboration', c);
+  await page.reload();
+  await page.waitForTimeout(2500);
+  const brain = page.locator('#zpPrompt');
+  await brain.waitFor();
+  /* robot + panel; stops above the pager (bottom left) and below the top nav */
+  CLIP = { x: 230, y: 64, width: 1016, height: 635 };
+  await start();
+  await page.waitForTimeout(2200);
+  /* click into the Brain, caret to the end, then type at real speed */
+  await brain.click();
+  await brain.evaluate((el) => el.setSelectionRange(el.value.length, el.value.length));
+  await page.waitForTimeout(250);
+  mark('type');
+  await brain.press('Enter');
+  await brain.pressSequentially(env('LINE', 'Always check the form on a phone.'), { delay: 55 });
+  mark('typed');
+  await page.waitForTimeout(1300);
+  mark('leave');
+  CLIP = { x: 34, y: 78, width: 840, height: 525 }; // the How we work card, left of the chat
+  await page.goto(BASE + '#office/lemonade/how');
+  await page.locator('.hw-canvas').first().waitFor();
+  await page.getByRole('button', { name: 'Show as a list' }).click();
+  await page.mouse.move(1000, 880);
+  await page.waitForTimeout(1200);
+  mark('how');
+  await page.waitForTimeout(3500);
+  const saved = await api('GET', '/agents').catch(() => null);
+  console.log('brain saved:', JSON.stringify(saved)?.includes('Always check the form on a phone.'));
 } else throw new Error('unknown SCENE ' + SCENE);
 
 mark('end');
