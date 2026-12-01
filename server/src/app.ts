@@ -483,13 +483,14 @@ export function buildApp({
     ghBin,
     ...(gitEnv ? { gitEnv } : {}),
   });
-  /* merges into AI Studio itself reinstall the Mac app, so Spotlight opens the newest build */
+  /* merges into AI Studio itself reinstall the Mac app, so Spotlight opens the newest build — held while agents work */
   const installer = selfInstall
     ? createSelfInstall({
         bus: events.bus,
         isStudio: studioProject(store, config.sandbox, selfInstall.repo),
         isBehind: selfInstall.isBehind,
         install: selfInstall.install,
+        isBusy: running.busy,
         log: app.log,
       })
     : null;

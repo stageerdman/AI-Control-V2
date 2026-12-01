@@ -6,6 +6,9 @@
    - On start, if the installed app is behind this checkout's HEAD (per the installer's marker file), install
      right away: merges that landed while no backend with this trigger was running are caught up, not lost.
    - One install at a time; merges that land meanwhile ask for one more run afterwards (never a queue of builds).
+   - Never while agents work: a build and swap mid-work interrupts them, so while any agent session (and so
+     any code run under it) is going, the install is held and starts once the studio is idle. A held update
+     the studio quits with is caught up on the next start (see above), when nothing runs yet.
    - The installer runs detached in its own process group: quitting the app (which stops this server) never
      kills a build halfway. Its output goes to <data dir>/logs/self-install.log. */
 import { execFileSync, spawn } from 'node:child_process';
@@ -21,7 +24,12 @@ export type Installer = () => Promise<number | null>;
 /** The installer's marker: which commit is in /Applications, and when it was installed. */
 export type InstalledBuild = { commit: string; at?: string; target?: string };
 /** The latest install this backend ran (null: none since it started). */
-export type InstallStatus = { state: 'installing' | 'installed' | 'failed'; at: string; error?: string };
+export type InstallStatus = {
+  /** held: an update waits for the agents at work to finish */
+  state: 'held' | 'installing' | 'installed' | 'failed';
+  at: string;
+  error?: string;
+};
 /** What /health says about builds, so the window (and anyone without access to the Mac) can tell if it is stale. */
 export type BuildReport = {
   running: string;
@@ -39,10 +47,16 @@ export function createSelfInstall(deps: {
   /** Is the installed app older than this checkout? Checked once, on start. */
   isBehind: () => boolean;
   install: Installer;
+  /** Is any agent at work on any project? An install never starts while one is. */
+  isBusy: () => boolean;
+  /** How often a held install looks again whether the studio went idle. */
+  recheckMs?: number;
   log: Log;
 }) {
+  const recheckMs = deps.recheckMs ?? 30_000;
   let running = false;
   let again = false;
+  let waiting: ReturnType<typeof setInterval> | null = null;
   let last: InstallStatus | null = null;
   const mark = (state: InstallStatus['state'], error?: string) => {
     last = { state, at: new Date().toISOString(), ...(error ? { error } : {}) };
@@ -69,23 +83,50 @@ export function createSelfInstall(deps: {
     }
   }
 
-  /** Install now, or once more right after the install in progress. Resolves when nothing is left to do. */
+  /** Wait for the studio to go idle, then install (one waiting timer however many merges land). */
+  function hold() {
+    if (waiting) return;
+    mark('held');
+    deps.log.info({ module: 'self-install' }, 'An AI Studio update waits until no agent is working');
+    waiting = setInterval(() => {
+      if (deps.isBusy()) return;
+      release();
+      void kick();
+    }, recheckMs);
+    waiting.unref?.();
+  }
+  function release() {
+    if (waiting) clearInterval(waiting);
+    waiting = null;
+  }
+
+  /** Install now (or hold it while agents work), or once more right after the install in progress.
+      Resolves when nothing is left to do now. */
   async function kick(): Promise<void> {
     if (running) {
       again = true;
       return;
     }
+    if (deps.isBusy()) return hold();
     running = true;
     do {
       again = false;
       await runOnce();
-    } while (again);
+    } while (again && !deps.isBusy());
     running = false;
+    if (again) {
+      again = false;
+      hold(); // merges landed during the install, and agents started working meanwhile
+    }
   }
 
-  const stop = deps.bus.subscribeAll((e) => {
+  const unsubscribe = deps.bus.subscribeAll((e) => {
     if (e.scope === 'project' && e.type === 'item.merged' && deps.isStudio(e.scopeId)) void kick();
   });
+  const stop = () => {
+    unsubscribe();
+    release();
+  };
   try {
     if (deps.isBehind()) {
       deps.log.info(
