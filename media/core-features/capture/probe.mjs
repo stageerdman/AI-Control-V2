@@ -14,6 +14,7 @@ await page.getByText('Lemonade Stand', { exact: true }).first().click();
 await page.waitForTimeout(1200);
 for (const s of steps) {
   if (s.startsWith('wait:')) await page.waitForTimeout(Number(s.slice(5)));
+  else if (s.startsWith('xy:')) await page.mouse.click(...s.slice(3).split(',').map(Number));
   else if (s.startsWith('sel:')) await page.locator(s.slice(4)).first().click();
   else if (s.startsWith('dom:'))
     console.log((await page.locator(s.slice(4)).first().evaluate((e) => e.outerHTML)).slice(0, 4000));
