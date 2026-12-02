@@ -1,6 +1,6 @@
 /* The built prototype (media/prototype/, from `npm run embed:build`) in a real Chromium: opened straight
-   from disk with every network request refused, its main screens clicked through, a chat message
-   answered, and both embeds on the example host page with the host's styles kept apart.
+   from disk with every network request refused, opening in the office, its main screens clicked through,
+   a chat message answered, the order form shipped to 100%, and both embeds on the example host page with the host's styles kept apart.
    Skips when the built file or Playwright's Chromium is missing. */
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -46,9 +46,8 @@ describe.skipIf(!canRun)('embeddable prototype (built file)', () => {
   it('opens from disk and the main screens are clickable, all offline', async () => {
     const { page, errors, network } = await offline();
     await page.goto(pathToFileURL(proto).href);
-    await expect.poll(() => page.getByText('Every production, at a glance').isVisible()).toBe(true);
-
-    await page.getByRole('button', { name: /Lemonade Stand/ }).first().click();
+    /* no hash: a first-time visitor lands in Lemonade Stand's office with Pixel's chat ready */
+    await expect.poll(() => page.evaluate(() => location.hash)).toBe('#office/lemonade');
     const office = page.getByRole('region', { name: 'Project office' });
     await expect.poll(() => office.isVisible()).toBe(true);
     await expect.poll(() => page.getByPlaceholder(/Message Pixel/).isVisible()).toBe(true);
@@ -67,7 +66,9 @@ describe.skipIf(!canRun)('embeddable prototype (built file)', () => {
       await expect.poll(() => page.evaluate(() => location.hash)).toBe('#office/lemonade');
     }
 
+    /* home stays one click away */
     await page.getByRole('button', { name: 'Leave office' }).click();
+    await expect.poll(() => page.getByText('Every production, at a glance').isVisible()).toBe(true);
     await expect.poll(() => page.getByRole('navigation', { name: 'Studio sections' }).isVisible()).toBe(true);
     for (const [name, hash] of [
       ['Cast', '#cast'],
@@ -100,13 +101,50 @@ describe.skipIf(!canRun)('embeddable prototype (built file)', () => {
     await page.close();
   }, 60_000);
 
+  it('ships the order form: the ring goes to 100% and the goal is done, the visitor the only one typing', async () => {
+    const { page, errors } = await offline();
+    await page.goto(pathToFileURL(proto).href);
+    const box = page.getByPlaceholder(/Message Pixel/);
+    await expect.poll(() => box.isVisible()).toBe(true);
+    const mine = () => page.locator('.op-log .bubble.me .t').allTextContents();
+    const ring = () => page.locator('#wbPct').textContent();
+    /* the price board is history; nothing new is posted for the visitor while they look around */
+    await expect.poll(ring).toBe('67%');
+    await page.waitForTimeout(5_000);
+    expect(await mine()).toEqual(['Build the price board']);
+
+    await box.fill('Build the order form');
+    await box.press('Enter');
+    await expect.poll(ring, { timeout: 60_000 }).toBe('100%');
+    await expect.poll(() => page.locator('.op-log .bubble.them .t').allTextContents(), { timeout: 10_000 }).toEqual([
+      'On it — it’s on the whiteboard and the team is briefed.',
+      'One step landed.',
+      'The goal is done.',
+      'On it — it’s on the whiteboard and the team is briefed.',
+      'One step landed.',
+      'The goal is done.',
+    ]);
+    expect(await mine()).toEqual(['Build the price board', 'Build the order form']);
+    expect(errors).toEqual([]);
+    await page.close();
+  }, 90_000);
+
   it('runs inside a host page as an iframe and as the snippet, styles kept apart', async () => {
     const { page, errors, network } = await offline();
     await page.goto(pathToFileURL(host).href);
     const title = page.locator('#host-title');
     const before = await title.evaluate((e) => getComputedStyle(e).color);
 
-    for (const frame of [page.frameLocator('#by-src'), page.frameLocator('[data-ai-studio-prototype] iframe')]) {
+    for (const sel of ['#by-src', '[data-ai-studio-prototype] iframe']) {
+      const frame = page.frameLocator(sel);
+      /* both open in the office, home one click away */
+      await expect.poll(() => frame.getByPlaceholder(/Message Pixel/).isVisible(), { timeout: 15_000 }).toBe(true);
+      /* the door, clicked with the mouse where it shows (the snippet's frame is scaled, so Playwright's
+         stability check never settles on it) */
+      await page.locator(sel).scrollIntoViewIfNeeded();
+      const door = await frame.getByRole('button', { name: /^Leave office/ }).boundingBox();
+      expect(door).not.toBeNull();
+      if (door) await page.mouse.click(door.x + door.width / 2, door.y + door.height / 2);
       await expect.poll(() => frame.getByText('Every production, at a glance').isVisible(), { timeout: 15_000 }).toBe(true);
       /* the host's serif body font does not reach the app */
       const font = await frame.locator('body').evaluate((e) => getComputedStyle(e).fontFamily);

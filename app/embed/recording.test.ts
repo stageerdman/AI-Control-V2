@@ -50,13 +50,27 @@ describe('the committed recording', () => {
     for (const k of ['/projects', '/agents', '/teams', '/projects/lemonade/office', '/projects/lemonade/work'])
       expect(rec.base.gets[k]?.length, k).toBeGreaterThan(0);
   });
-  it('holds both demo beats in the office stream', () => {
-    const data = rec.base.streams['/projects/lemonade/events'].map((e) => e.data).join('\n');
-    expect(data).toContain('Build the price board');
-    expect(data).toContain('Research what lemonade costs');
+  const events = (list: { t: number; data: string }[]) =>
+    list.map((e) => ({ t: e.t, ...(JSON.parse(e.data) as { type: string; payload: Record<string, unknown> }) }));
+  it('plays one demo beat, all of it history before the visitor opens the page', () => {
+    const base = events(rec.base.streams['/projects/lemonade/events']);
+    const asks = base.filter((e) => e.type === 'thread.message' && e.payload.from === 'user');
+    expect(asks.map((e) => e.payload.text)).toEqual(['Build the price board']);
+    expect(JSON.stringify(base)).not.toContain('Research what lemonade costs');
+    /* nothing posts in the chat after open: the visitor is the only one who types */
+    expect(base.filter((e) => e.type === 'thread.message' && e.t > rec.start)).toEqual([]);
   });
   it('has a chat scene and a goal scene with events', () => {
     expect(rec.scenes.map((s) => s.text)).toEqual(['Hello team', 'Build the order form']);
     for (const s of rec.scenes) expect(s.streams['/projects/lemonade/events']?.length).toBeGreaterThan(0);
+  });
+  it('ships the order form to 100% within a minute of the ask', () => {
+    const scene = events(rec.scenes[1].streams['/projects/lemonade/events']);
+    const asks = scene.filter((e) => e.type === 'thread.message' && e.payload.from === 'user');
+    expect(asks.map((e) => e.payload.text)).toEqual(['Build the order form']);
+    const full = scene.find((e) => e.type === 'project.progress' && e.payload.pct === 100);
+    const shipped = scene.find((e) => e.type === 'feature.shipped');
+    expect(full?.t).toBeLessThan(60_000);
+    expect(shipped?.t).toBeLessThan(60_000);
   });
 });

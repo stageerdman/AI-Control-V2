@@ -33,10 +33,16 @@ reach your page. It keeps its own storage in memory, so it never reads or writes
 
 - It plays back a recording of the real simulator: the screens, the live updates and the crew's work are the
   ones the simulator produced when the file was built, on the same timing.
+- It opens in Lemonade Stand's office with Pixel's chat ready (when the address has no `#…`, in the file
+  and in the snippet). The price board was already asked for and shipped, so the ring shows 67%. The
+  door ("Leave office") goes to the studio home.
 - Visitors can click through everything that was recorded: the studio home, a project office with its
   whiteboard, reports and features, the Cast, Access, Blueprint and Projects.
-- Chat replies and answers are scripted: the crew answers with the recorded reply, showing what the visitor
-  typed. Anything that wasn't recorded quietly does nothing.
+- Nothing is posted in the chat unless the visitor types it: the recorder plays only the first scripted beat
+  (`AI_STUDIO_DEMO_BEATS=1`), before the page opens.
+- Chat replies are recorded from the simulator. Sending "Build the order form" puts the goal on the whiteboard,
+  the crew works it, and the ring reaches 100% with the order form shipped in about 20 seconds. "Hello team"
+  gets a short reply. Anything else that wasn't recorded quietly does nothing.
 
 ## Rebuild it
 
