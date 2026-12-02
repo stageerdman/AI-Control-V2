@@ -3,5 +3,7 @@
 import rec from './recording.json';
 import type { Recording } from './recording';
 import { install } from './replay';
+import { keepHashInFrame } from './srcdoc';
 
 install(rec as unknown as Recording);
+keepHashInFrame();

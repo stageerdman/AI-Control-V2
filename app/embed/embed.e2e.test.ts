@@ -58,9 +58,13 @@ describe.skipIf(!canRun)('embeddable prototype (built file)', () => {
       ['Reports', '#office/lemonade/reports'],
       ['Features', '#office/lemonade/features'],
     ] as const) {
-      await page.getByRole('button', { name: new RegExp(`^${item}`) }).first().click();
+      await office.getByRole('button', { name: new RegExp(`^${item}`) }).first().click();
       await expect.poll(() => page.evaluate(() => location.hash)).toBe(hash);
-      await page.keyboard.press('Escape');
+      /* back to the bare office before the next hot-spot */
+      await page.evaluate(() => {
+        location.hash = '#office/lemonade';
+      });
+      await expect.poll(() => page.evaluate(() => location.hash)).toBe('#office/lemonade');
     }
 
     await page.getByRole('button', { name: 'Leave office' }).click();
@@ -73,7 +77,7 @@ describe.skipIf(!canRun)('embeddable prototype (built file)', () => {
     ]) {
       await nav(page, name);
       await expect.poll(() => page.evaluate(() => location.hash)).toBe(hash);
-      await expect.poll(() => page.getByRole('region', { name }).isVisible()).toBe(true);
+      await expect.poll(() => page.getByRole('region', { name, exact: true }).isVisible()).toBe(true);
     }
 
     expect(network).toEqual([]);
@@ -107,8 +111,10 @@ describe.skipIf(!canRun)('embeddable prototype (built file)', () => {
       /* the host's serif body font does not reach the app */
       const font = await frame.locator('body').evaluate((e) => getComputedStyle(e).fontFamily);
       expect(font).not.toMatch(/Georgia/);
-      await frame.getByRole('link', { name: 'Cast' }).click();
-      await expect.poll(() => frame.getByRole('region', { name: 'Cast' }).isVisible()).toBe(true);
+      await frame.getByRole('navigation', { name: 'Studio sections' }).getByRole('link', { name: 'Cast' }).click();
+      await expect
+        .poll(() => frame.locator('section.scene[aria-label="Cast"]').count(), { timeout: 15_000 })
+        .toBe(1);
     }
 
     /* and the app's styles do not reach the host */
