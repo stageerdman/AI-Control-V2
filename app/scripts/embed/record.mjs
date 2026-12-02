@@ -14,7 +14,9 @@ import { emptyTrack, pathKey, pushAnswer, sseParser, writeKey } from '../../embe
 const appDir = join(import.meta.dirname, '..', '..');
 const serverDir = join(appDir, '..', 'server');
 const OUT = join(appDir, 'embed', 'recording.json');
-const BASE_MS = Number(process.env.BASE_MS) || 80_000; // past both demo beats (3 s, 45 s) and their work
+/* the visitor "opens" here: the price-board beat (3 s) and its work (~25 s) are already history */
+const OPEN_MS = Number(process.env.OPEN_MS) || 32_000;
+const BASE_MS = Number(process.env.BASE_MS) || 45_000; // past the open, so the base ends quiet
 const POLL_MS = 2500;
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
@@ -83,7 +85,8 @@ function readStream(path, res) {
 const backend = spawn(npm, ['run', 'demo'], {
   cwd: serverDir,
   stdio: ['ignore', 'inherit', 'inherit'],
-  env: { ...process.env, PORT: String(apiPort) },
+  /* only the first beat (the price board): later beats would post in the visitor's name after they open */
+  env: { ...process.env, PORT: String(apiPort), AI_STUDIO_DEMO_BEATS: '1' },
 });
 for (let i = 0; ; i++) {
   const ok = await fetch(`${api}/health`)
@@ -115,6 +118,9 @@ const proxy = http.createServer((req, res) => {
   req.on('data', (c) => chunks.push(c));
   req.on('end', () => {
     const body = Buffer.concat(chunks);
+    /* a scene starts when its message arrives, before the backend sees it: everything it sets off
+       (its own thread.message too) lands in the scene, not in the track before */
+    const scene = startScene(req.method, path, body.toString('utf8'));
     const headers = { ...req.headers, host: `127.0.0.1:${apiPort}` };
     delete headers.origin;
     delete headers['accept-encoding'];
@@ -131,8 +137,9 @@ const proxy = http.createServer((req, res) => {
       ur.on('end', () => {
         const text = Buffer.concat(out).toString('utf8');
         res.end(text);
-        if (req.method === 'GET') recordGet(path, ur.statusCode, text);
-        else recordWrite(req.method, path, body.toString('utf8'), ur.statusCode, text);
+        if (scene) Object.assign(scene, { status: ur.statusCode, body: text });
+        else if (req.method === 'GET') recordGet(path, ur.statusCode, text);
+        else track.writes[writeKey(req.method, path)] = { status: ur.statusCode, body: text };
       });
     });
     up.on('error', () => res.writeHead(502).end());
@@ -141,21 +148,20 @@ const proxy = http.createServer((req, res) => {
   });
 });
 
-function recordWrite(method, path, reqBody, status, text) {
-  if (armed && method === armed.method && armed.test.test(path)) {
-    let typed = null;
-    try {
-      typed = JSON.parse(reqBody).text ?? null;
-    } catch {}
-    trackStart = Date.now();
-    const scene = { ...emptyTrack(), method, path: pathKey(path), text: typed, status, body: text, wall: trackStart };
-    scenes.push(scene);
-    track = scene;
-    armed = null;
-    log(`scene ${scenes.length}: ${method} ${path} (${status})`);
-    return;
-  }
-  track.writes[writeKey(method, path)] = { status, body: text };
+/** The armed scene's trigger has arrived: switch the recording to a new scene track and return it. */
+function startScene(method, path, reqBody) {
+  if (!armed || method !== armed.method || !armed.test.test(path)) return null;
+  let typed = null;
+  try {
+    typed = JSON.parse(reqBody).text ?? null;
+  } catch {}
+  trackStart = Date.now();
+  const scene = { ...emptyTrack(), method, path: pathKey(path), text: typed, status: 0, body: '', wall: trackStart };
+  scenes.push(scene);
+  track = scene;
+  armed = null;
+  log(`scene ${scenes.length}: ${method} ${path}`);
+  return scene;
 }
 await new Promise((r) => proxy.listen(proxyPort, '127.0.0.1', r));
 
@@ -247,7 +253,7 @@ for (const s of scenes)
     while (last && list.length && list[0].status === last.status && list[0].body === last.body) list.shift();
     if (!list.length) delete s.gets[k];
   }
-const recording = { version: 1, start: firstAppAt ?? 0, wall: t0, base, scenes };
+const recording = { version: 1, start: Math.max(firstAppAt ?? 0, OPEN_MS), wall: t0, base, scenes };
 /* the demo backend's temp folder is nobody's business: show a tidy home instead */
 const json = JSON.stringify(recording).replace(/[^"\\\s]*ai-studio-sim-[A-Za-z0-9_-]+/g, '~/AI Studio');
 writeFileSync(OUT, `${json}\n`);

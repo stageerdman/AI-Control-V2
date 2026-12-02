@@ -43,8 +43,9 @@
 .shelf.today-shelf .shelf-grid {
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 }
+/* as wide as the other shelves: logo + name + tag + pin need ~300px, or a two-word name wraps into its tag */
 .shelf.db-shelf .shelf-grid {
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 }
 .logo-tile {
   width: 58px;

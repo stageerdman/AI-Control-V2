@@ -99,6 +99,14 @@ export const DEMO_BEATS: DemoBeat[] = [
   },
 ];
 
+/** The beats to play: AI_STUDIO_DEMO_BEATS=N keeps the first N (the prototype recorder plays only the
+    first, so nothing is posted in the user's name after the visitor arrives). Unset or invalid: all. */
+export function demoBeats(env: string | undefined, beats: DemoBeat[] = DEMO_BEATS): DemoBeat[] {
+  if (env === undefined || env.trim() === '') return beats;
+  const n = Number(env);
+  return Number.isInteger(n) && n >= 0 ? beats.slice(0, n) : beats;
+}
+
 /** Plays the beats through the real routes (as if the user had typed them). */
 export function demoTicker(app: Pick<FastifyInstance, 'inject'>, beats: DemoBeat[] = DEMO_BEATS) {
   const timers: NodeJS.Timeout[] = [];

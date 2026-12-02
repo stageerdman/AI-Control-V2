@@ -12,7 +12,7 @@ import { createStore } from '../db/store.ts';
 import { listen } from '../listen.ts';
 import { fakeRunner } from '../runtime/fake.ts';
 import { fileSecretStore } from '../secrets/secretStore.ts';
-import { demoConfig, demoTicker, sweepOldSims, writeDemoModules } from './sandbox.ts';
+import { demoBeats, demoConfig, demoTicker, sweepOldSims, writeDemoModules } from './sandbox.ts';
 import { demoSeed } from './seed.ts';
 
 sweepOldSims();
@@ -55,7 +55,7 @@ const stop = (code: number) => {
       process.exit(code);
     });
 };
-const ticker = demoTicker(app);
+const ticker = demoTicker(app, demoBeats(process.env.AI_STUDIO_DEMO_BEATS));
 process.on('SIGINT', () => stop(0));
 process.on('SIGTERM', () => stop(0));
 

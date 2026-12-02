@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DEMO_BEATS,
+  demoBeats,
   demoConfig,
   demoTicker,
   sweepOldSims,
@@ -67,6 +68,15 @@ describe('demo sandbox', () => {
     t.stop();
     await vi.advanceTimersByTimeAsync(2000);
     expect(inject).toHaveBeenCalledTimes(1);
+  });
+
+  it('AI_STUDIO_DEMO_BEATS keeps the first N beats; unset or invalid keeps all', () => {
+    expect(demoBeats(undefined)).toEqual(DEMO_BEATS);
+    expect(demoBeats('')).toEqual(DEMO_BEATS);
+    expect(demoBeats('abc')).toEqual(DEMO_BEATS);
+    expect(demoBeats('-1')).toEqual(DEMO_BEATS);
+    expect(demoBeats('1')).toEqual(DEMO_BEATS.slice(0, 1));
+    expect(demoBeats('0')).toEqual([]);
   });
 
   it.each(DEMO_BEATS)('the seeded studio accepts the beat “$text”', async (b) => {
