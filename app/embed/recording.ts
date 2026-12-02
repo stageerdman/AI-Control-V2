@@ -23,12 +23,16 @@ export type Scene = Track & {
   text: string | null;
   status: number;
   body: string;
+  /** Wall clock (epoch ms) when it was triggered: its timestamps are shifted to the visitor's clock. */
+  wall: number;
 };
 
 export type Recording = {
   version: 1;
   /** Base-track time the app first asked for anything (the visitor's clock starts here). */
   start: number;
+  /** Wall clock (epoch ms) at base time 0. */
+  wall: number;
   base: Track;
   scenes: Scene[];
 };

@@ -147,10 +147,10 @@ function recordWrite(method, path, reqBody, status, text) {
     try {
       typed = JSON.parse(reqBody).text ?? null;
     } catch {}
-    const scene = { ...emptyTrack(), method, path: pathKey(path), text: typed, status, body: text };
+    trackStart = Date.now();
+    const scene = { ...emptyTrack(), method, path: pathKey(path), text: typed, status, body: text, wall: trackStart };
     scenes.push(scene);
     track = scene;
-    trackStart = Date.now();
     armed = null;
     log(`scene ${scenes.length}: ${method} ${path} (${status})`);
     return;
@@ -240,9 +240,18 @@ await scene('Build the order form', 70_000); // work: a goal, the team builds it
 polling = false;
 await poller;
 await browser.close();
-const recording = { version: 1, start: firstAppAt ?? 0, base, scenes };
-writeFileSync(OUT, `${JSON.stringify(recording)}\n`);
-const kb = Math.round(JSON.stringify(recording).length / 1024);
+/* a scene's poller answers mostly repeat the base: drop the leading ones equal to the base's last answer */
+for (const s of scenes)
+  for (const [k, list] of Object.entries(s.gets)) {
+    const last = base.gets[k]?.at(-1);
+    while (last && list.length && list[0].status === last.status && list[0].body === last.body) list.shift();
+    if (!list.length) delete s.gets[k];
+  }
+const recording = { version: 1, start: firstAppAt ?? 0, wall: t0, base, scenes };
+/* the demo backend's temp folder is nobody's business: show a tidy home instead */
+const json = JSON.stringify(recording).replace(/[^"\\\s]*ai-studio-sim-[A-Za-z0-9_-]+/g, '~/AI Studio');
+writeFileSync(OUT, `${json}\n`);
+const kb = Math.round(json.length / 1024);
 log(`wrote ${OUT} (${kb} KB): ${scenes.length} scenes`);
 proxy.close();
 web.kill('SIGTERM');
