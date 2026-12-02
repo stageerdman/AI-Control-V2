@@ -41,8 +41,12 @@ storage isolation; nothing ever reaches the real `fetch`.
    `vite.embed.config.ts`.
 2. `app/scripts/embed/inline.mjs` folds the built JS/CSS/assets into one `.html`; also writes the
    all-in-one copy-paste snippet (an isolating `iframe srcdoc`).
-3. Scaling: below 1280×800 the page zooms the whole studio down to fit its frame.
-4. `npm --prefix app run embed` = record → build → inline → `media/prototype/`.
+3. Scaling: the file itself uses the app's own responsive layout for its frame size (CSS zoom would fight
+   the app's `max-width: 899px` layout rules); the snippet shows the 1280×800 desktop layout scaled down to
+   its column, keeping 16:10.
+4. In the snippet's `srcdoc` frame, `#…` links and `history` calls are kept to the frame's own hash
+   (`app/embed/srcdoc.ts`); otherwise they would resolve against the host page's address.
+5. `npm --prefix app run embed` = record → build → inline → `media/prototype/`.
 
 **Phase 3 tests:** `app/embed/embed.e2e.test.ts` opens the built file from disk in Chromium with ALL network
 blocked: it loads with no console errors, home → office → whiteboard → reports → Cast are clickable, a chat
@@ -58,4 +62,6 @@ commit, push.
 ---
 
 ## Status
-- [x] Phase 1 · [x] Phase 2 · [ ] Phase 3 · [ ] Phase 4
+- [x] Phase 1 · [x] Phase 2 · [x] Phase 3 · [x] Phase 4
+- Built file ~1.8 MB; e2e (offline from disk, main screens, chat reply, iframe + snippet on a host page with
+  styles kept apart, zero network, zero console errors) and `inline.test.ts` pass; full app + server suites pass.
