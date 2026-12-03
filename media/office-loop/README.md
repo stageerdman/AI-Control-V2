@@ -17,24 +17,26 @@ cut to Steve's shot plan (`updates/2026-12-03 LOOP VIDEO V2 - OPEN/shot-plan.md`
 
 | Time | Shot (source take) | Line |
 |---|---|---|
-| 0–4 s | Chat close-up (say): "Build the order form" typed, sent; Pixel: "On it — it's on the whiteboard and the team is briefed." | Just say what you want. |
+| 0–4 s | Chat panel only (say, recorded at 1200x380 DPR 5): "Build the order form" typed in the composer, sent, one slow pan up to the ask + Pixel's reply "On it — it's on the whiteboard and the team is briefed." | Just say what you want. |
 | 4–8 s | Quest Board (board): the order form splits into parts, each with a robot owner | Every part gets an owner. |
 | 8–12 s | Office (office): whiteboard and both desk clusters, robots walk and huddle | A whole team builds it. |
-| 12–16.5 s | Order form card (board): "sent back 1×", Bea reviews again, 100% + "Signed by Bea" | They check their own work. |
-| 16.5–20 s | Pager (office), office blurred behind it: "All quiet · Nobody needs you" | Your time stays yours. |
-| 20–24.5 s | Whiteboard (office): ring 67% → 100%, both cards tick ✓ | Done. Shipped. |
+| 12–16.5 s | Order form card (board, DPR 3): tight on the Build row while "Mo sent back 1×" reads (12.5–14 s), eases out to the whole card (ribbon to "Signed by Bea") by 14.9 s, 100% + ✓ + "Signed by Bea" land at ~15.35 s. The real card pixels sit sharp over a blur of the same board frame | They check their own work. |
+| 16.5–20 s | Pager close-up (office): the real pager centred at ~50% of the frame width, sharp, over a soft blur of the same frame's desk clusters with the robots working; slow 6% push-in | Your time stays yours. |
+| 20–24.5 s | Whiteboard (office), tight on the ring and the two cards: ring 67% → 100%, both cards tick ✓ | Done. Shipped. |
 | 24.5–28 s | Pull back to the whole app; Pixel's chat says the goal is done. 0.6 s dissolve back into shot 1 | Ask once. *A whole team ships it.* |
 
-Each shot has a slow 3.5% push-in (the pager shot pushes 12% towards the pager). Captions: SF Pro semibold, white,
+Each shot has a slow 3.5% push-in (shot 1: 2%, pager 6%, shot 4 none: its camera move is the tight-to-card ease).
+Shots 4 and 5 are close-up composites made only of real pixels from the same source frame (sharp crop over its own blur). Captions: SF Pro semibold, white,
 fade in 0.3 s after each cut and out 0.25 s before the next one, so each line stays fully up for 2.8–3.8 s.
 
 **Where it differs from the plan (the real app, not edited around):**
-- The screencast delivers 12–14 fps at 2x (DPR 1.5 only reached 23 fps and looked soft), so each source frame is held for
-  2–3 output frames. Camera moves (push-ins, pull-back, dissolve) are rendered at a true 30 fps.
+- The screencast delivers ~21 fps for the office take (DPR 2) and ~8 fps for the board take (DPR 3, recorded sharper so the
+  shot 4 close-up stays readable on a phone), so source frames are held for 2–4 output frames. Camera moves (push-ins, pull-back, dissolve) are rendered at a true 30 fps.
 - Nobody sleeps on the couch in these takes, so there's no sleeper in the wide shot.
 - The ring snaps 67% → 100% (no sweep), and the "Order form shipped" toast plays between the tight shot 6 and the wide shot 7,
   so it isn't in the film. "Done" reads from the 100% ring, the two ticks and Pixel's chat lines in the wide shot.
-- The close-ups (shots 5 and 6) are about 3x enlarged, so they're a little softer in the 4K master. They're sharp at 1080p.
+- The close-ups are enlarged from the screen recording (the pager about 2x at 1080p, shot 6 about 2.3x), so they're a
+  little softer than the wide shots, most of all in the 4K master.
 
 ## Remake it
 

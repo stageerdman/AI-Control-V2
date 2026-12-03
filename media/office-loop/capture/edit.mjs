@@ -57,12 +57,14 @@ const shots = [
     kf: [[0, open - 0.15], [0.8, open + 0.65], [3.0, fern + 0.1], [4.0, fern + 1.1]] },
   { n: 3, take: 'office', a: 8, b: 12, crop: [170, 172, 907, 510], kf: [[0, oSent + 3.6], [4, oSent + 8.6]] },
   /* close-up matte: the real card pixels drawn sharp and fitted to the frame over a blur of the same board frame;
-     tight on "sent back 1x" until 2.0 s, ease out to the whole card by 3.3 s, the sign-off lands at 3.35 s */
+     tight on "sent back 1x" until 2.0 s, ease out to the whole card by 2.9 s, the sign-off lands at 3.35 s */
   { n: 4, take: 'board', a: 12, b: 16.5, crop: CATCH_TIGHT, push: 0, matte: true,
-    cropKf: [[2.0, CATCH_TIGHT], [3.3, CARD_PRE], [SWITCH - 0.001, CARD_PRE], [SWITCH, CARD_POST]],
+    cropKf: [[2.0, CATCH_TIGHT], [2.9, CARD_PRE], [SWITCH - 0.001, CARD_PRE], [SWITCH, CARD_POST]],
     kf: [[0, sB - 0.6], [2.2, sB + 1.6], [3.2, sg - 0.15], [4.5, sg + 1.15]] },
-  { n: 5, take: 'office', a: 16.5, b: 20, crop: [0, 810, 480, 270], kf: [[0, oSent + 11], [3.5, oSent + 14.5]],
-    push: 0.12, anchor: [PAGER.x + PAGER.w / 2, PAGER.y + PAGER.h / 2], pager: PAGER },
+  /* close-up: the real pager (bottom-left of the office, x 14-262 y 986-1066) centred at half the frame width,
+     over a soft blur of the same frame's desk clusters (Front Counter + Back Office, robots at work) */
+  { n: 5, take: 'office', a: 16.5, b: 20, crop: [180, 400, 960, 540], kf: [[0, oSent + 11], [3.5, oSent + 14.5]],
+    push: 0.06, pager: PAGER, pagerFrac: 0.5 },
   { n: 6, take: 'office', a: 20, b: 24.5, crop: [450, 180, 420, 236], kf: [[0, flip - 1.5], [1.0, flip], [4.5, flip + 3.0]] },
   { n: 7, take: 'office', a: 24.5, b: 28, crop: [0, 0, 1920, 1080], kf: [[0, flip + 3.0], [3.5, flip + 6.5]], pullBack: 1.5 },
 ];
@@ -205,7 +207,7 @@ function content(ctx, L, im, x, y, w, h) {
   const [sx, sy, sw, sh] = L.crop;
   if (L.pager) {
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-    ctx.filter = 'blur(' + (w * 0.0045).toFixed(1) + 'px) brightness(0.62) saturate(0.9)';
+    ctx.filter = 'blur(' + (w * 0.0028).toFixed(1) + 'px) brightness(0.7) saturate(0.95)';
     ctx.drawImage(im, sx, sy, sw, sh, x, y, w, h); ctx.restore();
     const [px, py, pw, ph] = L.pager.src;
     const dw = w * L.pager.frac, dh = dw * (ph / pw);
