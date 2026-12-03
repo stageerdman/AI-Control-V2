@@ -53,6 +53,7 @@
   .hero h1 span { display: inline-block; }
   .hero .lede { margin: clamp(14px, 2vh, 20px) auto 0; }
   @media (min-width: 900px) { .hero .lede span { display: block; } }
+  @media (max-width: 899px) { .hero { min-height: 0; } .number { min-height: 0; } }
   .hero .window { margin: clamp(28px, 5vh, 56px) auto 0; width: min(100%, calc((100svh - 320px) * 1320 / 826), 1200px); min-width: min(100%, 520px); }
 
   /* 2 · The number */
