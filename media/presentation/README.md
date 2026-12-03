@@ -12,6 +12,6 @@ The simulator mounts only on screens 900px and wider, and only as it nears view;
 - Edit `src/shipped-features.src.html` (placeholders: `{{img:NAME}}`, `{{logo}}`, `{{icon}}`, `{{sim}}`).
 - Build: `node media/presentation/build.mjs`
 - Test: `node --test media/presentation/build.test.mjs`
-- Look (desktop 1440 and phone 390 screenshots, console errors, iframe check):
+- Look (desktop 1440, laptop 1280 and phone 390 screenshots, console errors, iframe check):
   `npm --prefix media/core-features/capture install` once, then `node media/presentation/look.mjs`
   → `media/presentation/raw/` (not in git).

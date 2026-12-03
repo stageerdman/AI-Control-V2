@@ -42,3 +42,11 @@ Content, wording and page flow: `content.md` (this folder). That doc is what the
   *always ready*. Each has 6–7 cards, and together the cards and the finale cover 44 features. The other 21 are fixes,
   answers or the presentation assets themselves, so they're cut from the page and shown as one quiet
   line, "and 21 more". The finale is the live, clickable simulator: *Don't take our word for it.*
+- 2026-12-03: Phase 3 done. **Steve approved** `media/presentation/shipped-features.html`.
+  - **Widths:** checked at 1440×900, 1280×800 and 390×844. No console errors and no sideways scrolling at any width.
+    The simulator mounts on desktop and laptop. Phones get a single line in its place instead.
+  - **Shipped check:** every feature behind the 27 cards and the finale is marked Shipped in Features.
+    The 44 on the page plus the 21 cut make 65, which matches the count in Features.
+  - **Copy and brand:** no typos and no banned words. It uses the twilight, cream and warm palette. Each chapter
+    keeps to one accent color. The quietest text (cream at 48%) still passes WCAG AA contrast.
+  - **Changes:** none were needed in the page itself. `look.mjs` now also checks the 1280×800 laptop size.
