@@ -19,10 +19,10 @@ const BASE = env('URL', 'http://127.0.0.1:3568/');
 const ASK = env('ASK', 'Build the order form');
 const MAX_MS = Number(env('MAX_MS', 120000));
 const Q = Number(env('Q', 93));
-const OUT = new URL(`../raw/${TAKE}/`, import.meta.url).pathname;
+const OUT = new URL(`../raw/${env('NAME', TAKE)}/`, import.meta.url).pathname;
 const CFG = {
-  say: { vp: [1920, 440], dpr: 4, clip: { x: 1340, y: 96, width: 580, height: 344 } },
-  board: { vp: [1920, 1080], dpr: 3, clip: { x: 340, y: 226, width: 860, height: 628 } },
+  say: { vp: [1920, 440], dpr: 3, clip: null }, // editor crops the chat (x1340-1920, y96-440)
+  board: { vp: [1920, 1080], dpr: 2, clip: null }, // screencast: clip screenshots only reach ~6 fps here
   office: { vp: [1920, 1080], dpr: 2, clip: null },
 }[TAKE];
 if (!CFG) throw new Error('unknown TAKE ' + TAKE);
@@ -42,7 +42,8 @@ const api = async (method, path, body) => {
   return text ? JSON.parse(text) : null;
 };
 
-const browser = await chromium.launch();
+/* without this flag the CDP screencast sends CSS-size (1x) frames whatever deviceScaleFactor says */
+const browser = await chromium.launch({ args: [`--force-device-scale-factor=${DPR}`] });
 const page = await browser.newPage({ viewport: { width: CFG.vp[0], height: CFG.vp[1] }, deviceScaleFactor: DPR });
 await page.goto(BASE);
 await page.waitForTimeout(1500);
