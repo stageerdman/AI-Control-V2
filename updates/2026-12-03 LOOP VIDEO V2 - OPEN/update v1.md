@@ -46,3 +46,8 @@ A viewer gets "busy office" out of it, not "I asked once and a team shipped it."
 ## Status
 - 2026-12-03: Phase 1 done. `shot-plan.md` is written: 7 shots, 28 s, cuts of 3.5–5 s, one line per shot, and four
   shots cut. Next: Shutter, Phase 2.
+- 2026-12-03: Phases 2 and 3 done (Shutter). Three fresh takes (say at 3x, board and office at 2x, no cursor) are cut by
+  `media/office-loop/capture/edit.mjs` into the 28 s / 7-shot timeline. Clean: `office-loop_{1080p,4k}.mp4` + `_preview.webm`
+  (the hero mock uses these). Captioned film: `office-loop-film_*`. v1 is kept in `media/office-loop/v1/`.
+  Deviations (see the README): the source runs at 12–14 fps (the camera moves are at 30); there's no couch sleeper; the ring
+  snaps to 100% and the shipped toast falls between shots 6 and 7. Next: Phase 4 (9:16 and 1:1), then Steve's review.
