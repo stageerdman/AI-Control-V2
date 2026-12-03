@@ -24,7 +24,8 @@ const CFG = {
   // the chat panel is 380 CSS px wide from 1200 px up; 380 px tall puts the composer at y 315-380, so the
   // editor's 366x206 crops (inside the panel) hold the composer while typing, then the ask + reply
   say: { vp: [1200, 380], dpr: 5, clip: null },
-  board: { vp: [1920, 1080], dpr: 2, clip: null }, // screencast: clip screenshots only reach ~6 fps here
+  // DPR 3 so shot 4 can hold the Order form card's Build row ("sent back 1×") tight and still sharp
+  board: { vp: [1920, 1080], dpr: 3, clip: null }, // screencast: clip screenshots only reach ~6 fps here
   office: { vp: [1920, 1080], dpr: 2, clip: null },
 }[TAKE];
 if (!CFG) throw new Error('unknown TAKE ' + TAKE);
