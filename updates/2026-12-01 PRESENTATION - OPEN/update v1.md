@@ -13,6 +13,7 @@ has to tell **one** story, set out in `story-brief.md`: *you direct, a team buil
 - Write the product story brief (`story-brief.md`): audience, pain, promise, pillars, tone. ✅
 - Review the 32 s office loop (`media/office-loop/`) against the brief (`loop-notes.md`). ✅
 - Shutter re-cuts it as a 22 s loop: "Build the order form", both teams work, the ring goes 67% → 100%, one sleeper. ✅
+- v2 (Apple-grade, 28 s, 7 shots, one line each) is planned in `../2026-12-03 LOOP VIDEO V2 - OPEN/`.
 
 ### Phase 2 — One-liner for the main page ✅
 - 13 candidates, cut to one winner and two runner-ups (`one-liner.md`). ✅
