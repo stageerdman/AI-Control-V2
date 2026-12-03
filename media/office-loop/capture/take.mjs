@@ -21,8 +21,11 @@ const MAX_MS = Number(env('MAX_MS', 120000));
 const Q = Number(env('Q', 93));
 const OUT = new URL(`../raw/${env('NAME', TAKE)}/`, import.meta.url).pathname;
 const CFG = {
-  say: { vp: [1920, 440], dpr: 3, clip: null }, // editor crops the chat (x1340-1920, y96-440)
-  board: { vp: [1920, 1080], dpr: 2, clip: null }, // screencast: clip screenshots only reach ~6 fps here
+  // the chat panel is 380 CSS px wide from 1200 px up; 380 px tall puts the composer at y 315-380, so the
+  // editor's 366x206 crops (inside the panel) hold the composer while typing, then the ask + reply
+  say: { vp: [1200, 380], dpr: 5, clip: null },
+  // DPR 3 so shot 4 can hold the Order form card's Build row ("sent back 1×") tight and still sharp
+  board: { vp: [1920, 1080], dpr: 3, clip: null }, // screencast: clip screenshots only reach ~6 fps here
   office: { vp: [1920, 1080], dpr: 2, clip: null },
 }[TAKE];
 if (!CFG) throw new Error('unknown TAKE ' + TAKE);

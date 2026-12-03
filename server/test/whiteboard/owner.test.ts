@@ -53,3 +53,43 @@ describe('resolveOwner', () => {
     );
   });
 });
+
+describe('resolveOwner when two people share a name', () => {
+  /* the orchestrator Steve and a Cast agent Steve who captains a team */
+  const clash = (extra: Partial<Roster> = {}): Roster => ({
+    people: [
+      { id: 'steve-orch', name: 'Steve' },
+      { id: 'steve-cap', name: 'Steve' },
+    ],
+    teams: [{ id: 'ux', name: 'Premium UX Pro', captainId: 'steve-cap', memberIds: ['steve-cap'] }],
+    directorId: 'steve-orch',
+    specialists: new Set(),
+    everyone: false,
+    ...extra,
+  });
+
+  it('with a team named, picks the Steve on that team', () => {
+    expect(resolveOwner(clash(), 'Steve', 'Premium UX Pro')).toEqual({ agentId: 'steve-cap', teamId: 'ux' });
+  });
+
+  it('without a team, the captain comes before the orchestrator', () => {
+    expect(resolveOwner(clash(), 'steve')).toEqual({ agentId: 'steve-cap', teamId: 'ux' });
+  });
+
+  it('the orchestrator alone (or by id) still gets the task', () => {
+    const alone = clash({ people: [{ id: 'steve-orch', name: 'Steve' }], teams: [] });
+    expect(resolveOwner(alone, 'Steve')).toEqual({ agentId: 'steve-orch', teamId: null });
+    expect(resolveOwner(clash(), 'steve-orch')).toEqual({ agentId: 'steve-orch', teamId: null });
+  });
+
+  it('asks plainly only when two people could both own it', () => {
+    const two = clash({
+      people: [...clash().people, { id: 'steve-solo', name: 'Steve' }],
+      specialists: new Set(['steve-solo']),
+    });
+    expect(() => resolveOwner(two, 'Steve')).toThrow(
+      "More than one person is called 'Steve': Steve (steve-cap), Steve (steve-solo) — name one by id or say which team",
+    );
+    expect(resolveOwner(two, 'Steve', 'ux')).toEqual({ agentId: 'steve-cap', teamId: 'ux' });
+  });
+});
