@@ -33,12 +33,18 @@ const sayType = M('say').type;
 const sayReply = M('say').reply;
 const SAY_RT = M('say').sent + 0.25 - sayType + 0.4; // shot 1 plays in real time (local 0 = type - 0.4) until this
 const sayLt = (t) => t - sayType + 0.4; // source time -> shot 1 local time, inside the real-time part
-const open = ft('board', 83);
-const fern = ft('board', 172);
+const open = ft('board', 72); // the Order form card (40%, 0 of 2 steps) appears
+const fern = ft('board', 120); // Fern takes Part 2
 const oSent = M('office').sent;
 const sB = M('board').sentBack;
-const sg = ft('board', 420);
-const flip = ft('office', 477);
+const sg = ft('board', 272); // 100%, ✓ and "Signed by Bea" land (the card grows: top 405 -> 395, bottom 697 -> 709)
+const flip = ft('office', 687); // ring 67% -> 100%
+/* shot 4 rects (board CSS px): tight on "Mo sent back 1x" (x 952-1031, Build row y 543), then the whole card
+   from the ribbon (x 346) to its bottom edge, before and after the sign-off re-layout */
+const CATCH_TIGHT = [855, 468, 330, 186];
+const CARD_PRE = [338, 398, 846, 307];
+const CARD_POST = [338, 386, 846, 331];
+const SWITCH = 3.35; // shot 4 local time the sign-off frame comes up (its kf has [3.2, sg - 0.15], real time after)
 const PAGER = { x: 14, y: 986, w: 248, h: 80 };
 const shots = [
   /* the chat panel only (say take: 1200x380, panel x 820-1200): composer at the bottom while the ask is typed, then
@@ -50,11 +56,14 @@ const shots = [
   { n: 2, take: 'board', a: 4, b: 8, crop: [330, 290, 880, 495],
     kf: [[0, open - 0.15], [0.8, open + 0.65], [3.0, fern + 0.1], [4.0, fern + 1.1]] },
   { n: 3, take: 'office', a: 8, b: 12, crop: [170, 172, 907, 510], kf: [[0, oSent + 3.6], [4, oSent + 8.6]] },
-  { n: 4, take: 'board', a: 12, b: 16.5, crop: [350, 390, 848, 477],
+  /* close-up matte: the real card pixels drawn sharp and fitted to the frame over a blur of the same board frame;
+     tight on "sent back 1x" until 2.0 s, ease out to the whole card by 3.3 s, the sign-off lands at 3.35 s */
+  { n: 4, take: 'board', a: 12, b: 16.5, crop: CATCH_TIGHT, push: 0, matte: true,
+    cropKf: [[2.0, CATCH_TIGHT], [3.3, CARD_PRE], [SWITCH - 0.001, CARD_PRE], [SWITCH, CARD_POST]],
     kf: [[0, sB - 0.6], [2.2, sB + 1.6], [3.2, sg - 0.15], [4.5, sg + 1.15]] },
   { n: 5, take: 'office', a: 16.5, b: 20, crop: [0, 810, 480, 270], kf: [[0, oSent + 11], [3.5, oSent + 14.5]],
     push: 0.12, anchor: [PAGER.x + PAGER.w / 2, PAGER.y + PAGER.h / 2], pager: PAGER },
-  { n: 6, take: 'office', a: 20, b: 24.5, crop: [430, 158, 470, 264], kf: [[0, flip - 1.5], [1.0, flip], [4.5, flip + 3.0]] },
+  { n: 6, take: 'office', a: 20, b: 24.5, crop: [450, 180, 420, 236], kf: [[0, flip - 1.5], [1.0, flip], [4.5, flip + 3.0]] },
   { n: 7, take: 'office', a: 24.5, b: 28, crop: [0, 0, 1920, 1080], kf: [[0, flip + 3.0], [3.5, flip + 6.5]], pullBack: 1.5 },
 ];
 const CAPTIONS = [
@@ -135,6 +144,8 @@ function layer(shot, lt, alpha) {
     /* close-up: the real pager pixels, drawn sharp and centred at frac of the frame width (growing with the
        push), over the blurred crop of the office behind */
     pager: P ? { src: [P.x, P.y, P.w, P.h].map((v) => v * d), frac: shot.pagerFrac * (1 + shot.push * ease(lt / (shot.b - shot.a))), r: 8 * d } : null,
+    /* close-up matte (shot 4): crop is drawn whole (contain), with a margin that grows as it gets wider than 16:9 */
+    matte: shot.matte ? clamp01((c[2] / c[3] - 16 / 9) / (2.6 - 16 / 9)) : null,
   };
 }
 function captionAlpha(i, t) {
@@ -204,6 +215,21 @@ function content(ctx, L, im, x, y, w, h) {
     rr(ctx, dx, dy, dw, dh, r); ctx.fillStyle = '#000'; ctx.fill(); ctx.restore();
     ctx.save(); rr(ctx, dx, dy, dw, dh, r); ctx.clip();
     ctx.drawImage(im, px, py, pw, ph, dx, dy, dw, dh); ctx.restore();
+  } else if (L.matte !== null && L.matte !== undefined) {
+    /* background: the same frame, a 16:9 region around the crop, heavily blurred */
+    const bw = Math.max(sw, sh * 16 / 9) * 1.1, bh = bw * 9 / 16;
+    const bx = sx + sw / 2 - bw / 2, by = sy + sh / 2 - bh / 2;
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.filter = 'blur(' + (w * 0.006).toFixed(1) + 'px) brightness(0.78)';
+    ctx.drawImage(im, bx, by, bw, bh, x - w * 0.02, y - h * 0.02, w * 1.04, h * 1.04); ctx.restore();
+    const m = 1 - 0.07 * L.matte;
+    const s = Math.min((w * m) / sw, (h * m) / sh);
+    const dw = sw * s, dh = sh * s, dx = x + (w - dw) / 2, dy = y + (h - dh) / 2;
+    const r = dw * 0.012 * L.matte;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,' + (0.4 * L.matte).toFixed(3) + ')'; ctx.shadowBlur = dw * 0.03; ctx.shadowOffsetY = dw * 0.008;
+    rr(ctx, dx, dy, dw, dh, r); ctx.fillStyle = '#fbf8ef'; ctx.fill(); ctx.restore();
+    ctx.save(); rr(ctx, dx, dy, dw, dh, r); ctx.clip();
+    ctx.drawImage(im, sx, sy, sw, sh, dx, dy, dw, dh); ctx.restore();
   } else ctx.drawImage(im, sx, sy, sw, sh, x, y, w, h);
   ctx.restore();
 }
