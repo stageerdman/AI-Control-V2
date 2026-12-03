@@ -50,3 +50,5 @@ Content, wording and page flow: `content.md` (this folder). That doc is what the
   - **Copy and brand:** no typos and no banned words. It uses the twilight, cream and warm palette. Each chapter
     keeps to one accent color. The quietest text (cream at 48%) still passes WCAG AA contrast.
   - **Changes:** none were needed in the page itself. `look.mjs` now also checks the 1280×800 laptop size.
+- 2026-12-03: **Superseded by `update v2.md`.** User feedback: the text wasn't impactful, and some images didn't match
+  their words. The teardown and new story are in `content-v2.md`.
