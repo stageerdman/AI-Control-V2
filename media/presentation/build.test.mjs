@@ -63,7 +63,8 @@ test('the v2 story, word for word: 7 sections, 3 acts, 9 proof lines', () => {
   assert.equal(proofLines.length, 9);
   for (const h of ['One sentence. A whole plan.', 'Nothing ships unchecked.', 'Powerful. Never reckless.', 'Your turn.'])
     assert.ok(html.includes(h), h);
-  assert.match(html, /You stop prompting\. You start <span class="warm">directing\.<\/span>/);
+  // Two lines that never break mid-phrase.
+  assert.match(html, /<span>You stop prompting\.<\/span> <span>You start <span class="warm">directing\.<\/span><\/span>/);
   assert.equal((html.match(/Ask once\./g) || []).length, 3); // title, hero, close
   assert.ok(html.includes('data-count="65"'));
   assert.ok(html.includes('AI Studio built them itself, with its own team.'));

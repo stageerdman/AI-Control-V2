@@ -65,7 +65,7 @@
 
   /* 1 · Hero */
   .hero { min-height: 100svh; display: flex; flex-direction: column;
-    background: radial-gradient(120% 70% at 50% 100%, rgba(42,35,70,.85) 0%, rgba(20,18,31,0) 60%);
+    background: radial-gradient(120% 60% at 50% 65%, rgba(42,35,70,.85) 0%, rgba(42,35,70,0) 55%);
     padding-bottom: clamp(40px, 8vh, 96px); }
   .hero .copy { text-align: center; padding-top: clamp(36px, 7vh, 88px); }
   .hero h1 { font-size: clamp(40px, 6vw, 92px); }
@@ -76,7 +76,8 @@
 
   /* 2 · The shift */
   .shift { min-height: 100svh; display: grid; place-items: center; text-align: center; padding-block: 120px; }
-  .shift h2 { font-size: clamp(44px, 8vw, 128px); max-width: 12ch; margin-inline: auto; }
+  .shift h2 { font-size: clamp(44px, 8vw, 128px); margin-inline: auto; }
+  .shift h2 > span { display: inline-block; }
   @media (max-width: 899px) { .shift { min-height: 70svh; } }
 
   /* 3–5 · Acts */
@@ -107,7 +108,9 @@
   .names ul { list-style: none; padding: 0; text-align: center; font-size: clamp(18px, 2.2vw, 30px); font-weight: 600;
     line-height: 2; letter-spacing: -.01em; color: rgba(255, 246, 233, .1); animation: names 90s linear infinite; }
   @keyframes names { 0% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
-  .number > div:last-child { position: relative; }
+  .number > div:last-child { position: relative; z-index: 1; }
+  .number > div:last-child::before { content: ""; position: absolute; z-index: -1; inset: -40% -35%;
+    background: radial-gradient(closest-side, var(--twilight-0) 60%, rgba(20,18,31,0) 100%); pointer-events: none; }
   .number .big { font-size: clamp(140px, 28vw, 340px); font-weight: 800; letter-spacing: -.05em; line-height: .9;
     font-variant-numeric: tabular-nums; }
   .number p { margin-top: 18px; font-size: clamp(17px, 1.6vw, 22px); color: var(--cream-72); }
@@ -122,7 +125,7 @@
   .try .narrow { display: none; }
   .try .note { margin-top: 18px; font-size: 13px; color: var(--cream-48); }
   @media (max-width: 899px) {
-    .try .window, .try .note { display: none; }
+    .try .window, .try .note, .try .lede { display: none; }
     .try .narrow { display: block; margin: 28px auto 0; max-width: 28em; padding: 20px 22px; border-radius: 18px;
       background: rgba(255, 246, 233, .04); box-shadow: inset 0 0 0 1px rgba(255, 246, 233, .07); color: var(--cream-72); font-size: 15px; }
   }
@@ -167,7 +170,7 @@
   <!-- 2 · The shift -->
   <section class="shift" aria-labelledby="shift-title">
     <div class="wrap">
-      <h2 id="shift-title" class="reveal">You stop prompting. You start <span class="warm">directing.</span></h2>
+      <h2 id="shift-title" class="reveal"><span>You stop prompting.</span> <span>You start <span class="warm">directing.</span></span></h2>
     </div>
   </section>
 
@@ -210,9 +213,9 @@
              alt="The office's App row: running in green, an Open app link, the run command and the line ready on localhost.">
       </figure>
       <ul class="proof reveal">
-        <li><strong>Done means done.</strong> It only counts when real work happened, not a plan alone.</li>
+        <li><strong>Done means done.</strong> A task counts only when real work landed. A plan alone never does.</li>
         <li><strong>Merged for you.</strong> Finished work is tested and lands in your project. You never press merge.</li>
-        <li><strong>Press Start.</strong> The newest version opens in one tap. Nothing to set up.</li>
+        <li><strong>Press Start.</strong> The newest version opens in one click. Nothing to set up.</li>
       </ul>
     </div>
   </section>
