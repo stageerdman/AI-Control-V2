@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { runCommandOf } from '../../src/apps/run-command.ts';
 import { DEMO_AGENTS, DEMO_LOOSE_FOLDER, DEMO_PROJECTS, DEMO_TEAMS, demoSeed } from '../../src/demo/seed.ts';
 import { testApp } from '../helpers.ts';
 
@@ -27,6 +28,10 @@ describe('demo seed', () => {
     expect(h.store.teams.require('back-office').reporter).toBe(true);
     for (const p of DEMO_PROJECTS) expect(existsSync(join(h.config.sandbox, p.id, 'README.md'))).toBe(true);
     expect(existsSync(join(h.config.sandbox, DEMO_LOOSE_FOLDER))).toBe(true);
+    /* Lemonade Stand can really start: a run line and the one-file site it runs */
+    const run = runCommandOf(join(h.config.sandbox, 'lemonade'));
+    expect(run).toEqual({ command: 'node server.js', source: '.project' });
+    expect(existsSync(join(h.config.sandbox, 'lemonade', 'server.js'))).toBe(true);
   });
 
   it('serves features, reports and accesses through the real routes', async () => {

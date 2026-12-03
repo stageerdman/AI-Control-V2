@@ -386,6 +386,20 @@ function writeProjectFolder(dir: string, name: string): void {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'README.md'), `# ${name}\n\nA demo project for the AI Studio simulator.\n`);
   writeFileSync(join(dir, 'issues.txt'), '');
+  if (name === 'Lemonade Stand') {
+    /* a real one-file site with a run line, so the office's App row can Start it (Ready to Test) */
+    writeFileSync(join(dir, '.project'), 'run: node server.js\n');
+    writeFileSync(
+      join(dir, 'server.js'),
+      [
+        'const port = process.env.PORT || 3000;',
+        "require('node:http')",
+        "  .createServer((_q, s) => s.end('Lemonade Stand'))",
+        "  .listen(port, () => console.log('ready on http://localhost:' + port));",
+        '',
+      ].join('\n'),
+    );
+  }
   const git = (args: string[]) =>
     execFileSync('git', args, { cwd: dir, env: { ...process.env, ...DEMO_GIT_ENV }, stdio: 'ignore' });
   try {
