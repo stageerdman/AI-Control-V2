@@ -71,7 +71,7 @@
   .hero h1 { font-size: clamp(40px, 6vw, 92px); }
   .hero h1 span { display: inline-block; }
   .hero .lede { margin: clamp(14px, 2vh, 22px) auto 0; }
-  .hero .window { margin: clamp(28px, 5vh, 56px) auto 0; width: min(100%, calc((100svh - 340px) * 2120 / 1288), 1200px); min-width: min(100%, 520px); }
+  .hero .window { margin: clamp(28px, 5vh, 56px) auto 0; width: min(100%, calc((100svh - 410px) * 2120 / 1288), 1200px); min-width: min(100%, 520px); }
   @media (max-width: 899px) { .hero { min-height: 0; } }
 
   /* 2 · The shift */
@@ -116,19 +116,23 @@
   .number p { margin-top: 18px; font-size: clamp(17px, 1.6vw, 22px); color: var(--cream-72); }
   .number p strong { display: block; color: var(--cream); font-size: clamp(24px, 2.6vw, 36px); letter-spacing: -.02em; margin-bottom: 6px; }
 
+  /* Experience it: one warm button, top and end. */
+  .cta { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 26px; border-radius: 999px;
+    background: linear-gradient(90deg, #ffd35c, #ff9f6b); color: var(--twilight-0); font-size: 17px; font-weight: 650;
+    letter-spacing: -.01em; text-decoration: none;
+    box-shadow: 0 10px 30px rgba(255, 155, 61, .22); transition: filter .18s var(--ease-out), transform .18s var(--ease-out); }
+  .cta:hover { filter: brightness(1.06); }
+  .cta:active { transform: scale(.98); }
+  .cta span[aria-hidden] { font-size: 15px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hero .cta { margin-top: clamp(20px, 3vh, 28px); }
+
   .try { padding-block: clamp(64px, 10vh, 120px); text-align: center; }
   .try h2 { font-size: clamp(36px, 5.6vw, 76px); }
   .try .lede { margin: 18px auto 0; }
-  .try .window { margin-top: clamp(32px, 5vh, 56px); aspect-ratio: 16 / 10; position: relative; }
-  .try .sim { position: absolute; inset: 0; overflow: hidden; }
-  .try .sim iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; background: var(--twilight-1); }
-  .try .narrow { display: none; }
+  .try .cta { margin-top: clamp(28px, 4vh, 40px); }
   .try .note { margin-top: 18px; font-size: 13px; color: var(--cream-48); }
-  @media (max-width: 899px) {
-    .try .window, .try .note, .try .lede { display: none; }
-    .try .narrow { display: block; margin: 28px auto 0; max-width: 28em; padding: 20px 22px; border-radius: 18px;
-      background: rgba(255, 246, 233, .04); box-shadow: inset 0 0 0 1px rgba(255, 246, 233, .07); color: var(--cream-72); font-size: 15px; }
-  }
+  @media (prefers-reduced-motion: reduce) { .cta { transition: none; } .cta:active { transform: none; } }
 
   /* 7 · Close */
   .close { padding-block: clamp(96px, 16vh, 180px) clamp(40px, 6vh, 64px); text-align: center; }
@@ -158,6 +162,7 @@
     <div class="wrap copy">
       <h1 id="hero-title"><span>Ask once.</span> <span class="warm">A whole team ships it.</span></h1>
       <p class="lede">A software studio on your Mac. You say what you want. They build it.</p>
+      <a class="cta" href="{{experience}}" target="_blank" rel="noopener">Experience it <span aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a>
     </div>
     <div class="wrap">
       <figure class="window">
@@ -254,12 +259,9 @@
   <section class="try" aria-labelledby="try-title">
     <div class="wrap">
       <h2 id="try-title" class="reveal">Your turn.</h2>
-      <p class="lede reveal">This is the real studio, running on this page. Click anything.</p>
-      <div class="window" id="sim-frame">
-        <div class="sim" id="sim"></div>
-      </div>
-      <p class="narrow">The live studio needs a bigger screen. Open this page on a laptop to try it.</p>
-      <p class="note">A demo with made-up data. No AI, no account, nothing leaves this page.</p>
+      <p class="lede reveal">The real studio, in your browser. Click anything.</p>
+      <a class="cta" href="{{experience}}" target="_blank" rel="noopener">Experience it <span aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a>
+      <p class="note">A demo with made-up data. No AI, no account.</p>
     </div>
   </section>
 
@@ -278,7 +280,6 @@
   </section>
 </main>
 
-<script id="sim-src" type="application/json">{{sim}}</script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -352,31 +353,6 @@
     }, { threshold: 0.5 });
     seen.observe(num);
   }
-
-  // The live simulator: built only on wide screens, and only when it nears the viewport.
-  var host = document.getElementById('sim');
-  var wide = window.matchMedia('(min-width: 900px)');
-  var frame = null;
-  function fit() { if (frame) frame.style.transform = 'scale(' + Math.min(1, host.clientWidth / 1280) + ')'; }
-  function mount() {
-    if (frame || !wide.matches) return;
-    frame = document.createElement('iframe');
-    frame.title = 'AI Studio, live demo';
-    frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
-    frame.srcdoc = JSON.parse(document.getElementById('sim-src').textContent);
-    host.appendChild(frame);
-    fit();
-    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(host);
-  }
-  if (io) {
-    var near = new IntersectionObserver(function (entries) {
-      if (entries[0].isIntersecting && wide.matches) { near.disconnect(); mount(); }
-    }, { rootMargin: '600px 0px' });
-    near.observe(host);
-    wide.addEventListener && wide.addEventListener('change', function () {
-      if (wide.matches && host.getBoundingClientRect().top < innerHeight + 600) mount();
-    });
-  } else { mount(); }
 })();
 </script>
 </body>

@@ -1,5 +1,5 @@
 /* Visual check for shipped-features.html: full-page shots at desktop and phone widths, console errors,
-   and whether the simulator iframe mounts (desktop only).
+   and whether both "Experience it" buttons open the demo in a new tab.
    npm --prefix media/core-features/capture install   (once, for playwright)
    node media/presentation/look.mjs                   → media/presentation/raw/*.png */
 import { createRequire } from 'node:module';
@@ -37,14 +37,25 @@ for (const s of sizes) {
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${OUT}${s.name}.png`, fullPage: true });
   await page.screenshot({ path: `${OUT}${s.name}-top.png` });
-  const iframes = await page.locator('iframe').count();
-  if (iframes) {
-    await page.locator('iframe').first().scrollIntoViewIfNeeded();
-    await page.waitForTimeout(5000);
-    await page.screenshot({ path: `${OUT}${s.name}-sim.png` });
+  // "Experience it": both buttons visible, each opens the demo in a new tab (the tab is stopped before it loads).
+  let asked = null;
+  await page.context().route('https://**', (r) => { asked = r.request().url(); r.abort(); });
+  const ctas = page.locator('a.cta');
+  const buttons = [];
+  for (let i = 0; i < await ctas.count(); i++) {
+    const cta = ctas.nth(i);
+    await cta.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: `${OUT}${s.name}-cta-${i}.png` });
+    const box = await cta.boundingBox();
+    asked = null;
+    const [tab] = await Promise.all([page.context().waitForEvent('page'), cta.click()]);
+    await tab.waitForLoadState().catch(() => {});
+    buttons.push({ size: [Math.round(box.width), Math.round(box.height)], newTab: asked, stillHere: page.url() === PAGE });
+    await tab.close();
   }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  console.log(s.name, JSON.stringify({ height: h, iframes, horizontalOverflow: overflow, errors }));
+  console.log(s.name, JSON.stringify({ height: h, buttons, horizontalOverflow: overflow, errors }));
   await page.close();
 }
 await browser.close();

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build, simulatorDoc, scriptJson, IMAGES, VIDEOS, FEATURE_NAMES } from './build.mjs';
+import { build, EXPERIENCE_URL, IMAGES, VIDEOS, FEATURE_NAMES } from './build.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const html = build();
@@ -21,7 +21,8 @@ test('committed page matches a fresh build', () => {
 });
 
 test('self-contained: no outside files or network', () => {
-  const page = html.replace(/<script id="sim-src"[\s\S]*?<\/script>/, '').replace(/xmlns="[^"]*"/g, '');
+  // The only web address is the "Experience it" link; everything else is inline.
+  const page = html.replaceAll(` href="${EXPERIENCE_URL}"`, '').replace(/xmlns="[^"]*"/g, '');
   assert.ok(!/(src|href|poster)="(?!data:|#)/.test(page), 'an outside src/href/poster');
   assert.ok(!/https?:\/\//.test(page), 'a web address');
   for (const name of IMAGES) assert.ok(!html.includes(`{{img:${name}}}`));
@@ -110,17 +111,25 @@ test('one h1, headings in order, every section labelled', () => {
   for (const s of html.match(/<section\b[^>]*>/g)) assert.match(s, /aria-(labelledby|label)=/);
 });
 
-test('simulator is inlined as safe JSON and round-trips', () => {
-  const m = html.match(/<script id="sim-src" type="application\/json">([\s\S]*?)<\/script>/);
-  assert.ok(m);
-  assert.doesNotMatch(m[1], /<\/script/i);
-  const doc = JSON.parse(m[1]);
-  assert.equal(doc, simulatorDoc());
-  assert.match(doc, /^<!doctype html>/i);
+test('two "Experience it" buttons, top and end, open the demo in a new tab', () => {
+  assert.equal(EXPERIENCE_URL, 'https://hr.erdman.xyz/portfolio/p/ai-studio/');
+  const ctas = [...html.matchAll(/<a class="cta"([^>]*)>([\s\S]*?)<\/a>/g)];
+  assert.equal(ctas.length, 2);
+  for (const [, attrs, label] of ctas) {
+    assert.ok(attrs.includes(` href="${EXPERIENCE_URL}"`));
+    assert.match(attrs, /\starget="_blank"/);
+    assert.match(attrs, /\srel="noopener"/);
+    assert.match(label, /^Experience it /);
+    assert.match(label, /<span class="sr"> \(opens in a new tab\)<\/span>/);
+  }
+  // One in the hero, one in "Your turn."
+  const hero = html.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
+  const tryIt = html.match(/<section class="try"[\s\S]*?<\/section>/)[0];
+  assert.ok(hero.includes('class="cta"') && tryIt.includes('class="cta"'));
 });
 
-test('scriptJson escapes markup', () => {
-  assert.equal(scriptJson('</script><!--'), '"\\u003c/script>\\u003c!--"');
+test('the prototype is no longer embedded', () => {
+  assert.doesNotMatch(html, /<iframe|srcdoc|sim-src|id="sim"/);
 });
 
 test('motion respects reduced-motion', () => {

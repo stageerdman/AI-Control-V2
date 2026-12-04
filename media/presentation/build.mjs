@@ -1,7 +1,7 @@
 // Builds media/presentation/shipped-features.html: one self-contained file.
 // Inlines Shutter's v2 stills (media/shipped-v2/*.webp), the two clips (media/core-features/*.mp4),
-// the shipped feature names, the AI Studio logo and the live
-// Studio Simulator (media/prototype/snippet.html) into src/shipped-features.src.html.
+// the shipped feature names and the AI Studio logo into src/shipped-features.src.html.
+// The live demo is linked (EXPERIENCE_URL), not embedded.
 //   node media/presentation/build.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -10,6 +10,9 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const media = join(here, '..');
 const repo = join(media, '..');
+
+// Where both "Experience it" buttons go (a new tab).
+export const EXPERIENCE_URL = 'https://hr.erdman.xyz/portfolio/p/ai-studio/';
 
 // Shutter's v2 shots: media/shipped-v2/shipped_<name>.webp
 export const IMAGES = [
@@ -51,21 +54,6 @@ export function logoSvg() {
   return svg;
 }
 
-const ENTITIES = { '&quot;': '"', '&amp;': '&', '&lt;': '<', '&gt;': '>', '&#39;': "'", '&apos;': "'" };
-
-// The simulator's whole document, taken out of the snippet's iframe srcdoc.
-export function simulatorDoc() {
-  const snippet = readFileSync(join(media, 'prototype/snippet.html'), 'utf8');
-  const m = snippet.match(/srcdoc="([\s\S]*?)"><\/iframe>/);
-  if (!m) throw new Error('snippet.html: srcdoc not found');
-  return m[1].replace(/&(quot|amp|lt|gt|#39|apos);/g, (e) => ENTITIES[e]);
-}
-
-// JSON that is safe inside <script>: no "</script", no "<!--".
-export function scriptJson(value) {
-  return JSON.stringify(value).replace(/</g, '\\u003c');
-}
-
 export function build() {
   let html = readFileSync(join(here, 'src/shipped-features.src.html'), 'utf8');
   for (const name of IMAGES) {
@@ -84,7 +72,7 @@ export function build() {
   let n = 0;
   html = html.replace(/\{\{logo\}\}/g, () => (n++ ? logo.replace(/logo-(bg|glow)/g, `logo${n}-$1`) : logo));
   html = html.replace('{{icon}}', `data:image/svg+xml;base64,${Buffer.from(logo).toString('base64')}`);
-  html = html.replace('{{sim}}', () => scriptJson(simulatorDoc()));
+  html = html.replaceAll('{{experience}}', EXPERIENCE_URL);
   const left = html.match(/\{\{[a-z0-9:_-]+\}\}/);
   if (left) throw new Error(`unfilled placeholder ${left[0]}`);
   return html;
