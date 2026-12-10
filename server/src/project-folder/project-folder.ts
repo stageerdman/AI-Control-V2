@@ -105,17 +105,16 @@ export function createProjectFolders(deps: {
     const moving = existsSync(oldDir);
     if (moving && existsSync(newDir)) throw conflict(`Folder '${target}' already exists`, { folder: target });
     if (originOf(target)) throw conflict(`Folder '${target}' already has a GitHub record`, { folder: target });
-    const updated = tx(db, () => {
-      const next = store.projects.update(projectId, { folder: target }); // checks no other project owns it
+    tx(db, () => {
+      store.projects.update(projectId, { folder: target }); // checks no other project owns it
       db.prepare('UPDATE github_repos SET folder = ?, updated_at = ? WHERE folder = ?').run(target, now(), from);
       if (moving) {
         mkdirSync(dirname(newDir), { recursive: true });
         renameSync(oldDir, newDir); // last: a throw here rolls the records back
       }
-      return next;
     });
     deps.log?.info({ projectId, from, to: target, moved: moving }, 'project folder renamed');
-    return updated;
+    return store.projects.require(projectId); // read after the move, so folderMissing is current
   }
 
   return { state, restore, restoreAllMissing, rename };

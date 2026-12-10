@@ -14,7 +14,7 @@ import { seedIfNeeded } from '../../src/seed.ts';
 import { tempDir, testConfig, writeModules } from '../helpers.ts';
 
 const DEV = join(homedir(), 'dev');
-const PROJECTS = { 'erdman-knowledge': 'Erdman Knowledge', supercut: 'MagicCut' } as const;
+const PROJECTS = { 'erdman-knowledge': 'Erdman Knowledge', 'magic-cut': 'MagicCut' } as const;
 
 function skipReason(): string | null {
   if (process.env.AI_STUDIO_START_CHECK !== '1') return 'opt-in check: run `npm run check:start`';
