@@ -896,6 +896,17 @@ export const MIGRATIONS: readonly string[] = [
   );
   CREATE INDEX run_sessions_by_project ON run_sessions(project_id, started_at);
   `,
+  /* 59 — Magic Cut lost its folder 'supercut' on disk; it comes back from GitHub as 'magic-cut' (the boot restore
+     clones it there). Only when the record still says 'supercut' and nothing owns 'magic-cut' yet. */
+  `
+  UPDATE projects SET folder = 'magic-cut'
+   WHERE id = 'supercut' AND folder = 'supercut'
+     AND NOT EXISTS (SELECT 1 FROM projects WHERE folder = 'magic-cut');
+  UPDATE github_repos SET folder = 'magic-cut'
+   WHERE folder = 'supercut'
+     AND EXISTS (SELECT 1 FROM projects WHERE id = 'supercut' AND folder = 'magic-cut')
+     AND NOT EXISTS (SELECT 1 FROM github_repos WHERE folder = 'magic-cut');
+  `,
 ];
 
 /** Runs with foreign keys off: a table rebuild (drop + rename) must not cascade into its children. */

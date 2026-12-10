@@ -74,6 +74,7 @@ import { teamTools } from './office/team-tools.ts';
 import { createThreads } from './office/threads.ts';
 import { createWorkClock } from './office/work-time.ts';
 import { workflowTools } from './office/workflow-tools.ts';
+import { createProjectFolders } from './project-folder/project-folder.ts';
 import { createReports, ReportInputSchema } from './reports/reports.ts';
 import { createBridges } from './room/bridge.ts';
 import { notesOf } from './room/notes-of.ts';
@@ -96,6 +97,7 @@ import { draftRoutes } from './routes/drafts.ts';
 import { eventRoutes } from './routes/events.ts';
 import { featureRoutes } from './routes/features.ts';
 import { githubRoutes } from './routes/github.ts';
+import { projectFolderRoutes } from './routes/project-folder.ts';
 import { guestRoutes } from './routes/guests.ts';
 import { healthRoutes } from './routes/health.ts';
 import { mailRoutes } from './routes/mail.ts';
@@ -181,6 +183,8 @@ export type AppDeps = {
   gitEnv?: Record<string, string>;
   /** The real gh binary (credential helper for the studio's pushes). */
   ghBin?: string | null;
+  /** At boot, re-download every project folder that is gone from disk from its saved git origin. Default false. */
+  restoreMissingFolders?: boolean;
   /** Turn/budget caps per kind of run (default: loadCaps() — env overridable). */
   caps?: StudioCaps;
   /** Rebuild + reinstall the Mac app after merges into this checkout (`repo`). Default null = never. */
@@ -231,6 +235,7 @@ export function buildApp({
   ghRun = null,
   gitEnv,
   ghBin = null,
+  restoreMissingFolders = false,
   caps = loadCaps(),
   shell = AGENT_SHELL.dev,
   selfInstall = null,
@@ -483,6 +488,16 @@ export function buildApp({
     ghBin,
     ...(gitEnv ? { gitEnv } : {}),
   });
+  /* a project folder gone from disk comes back from its saved origin (at boot, or the restore route); renames */
+  const projectFolders = createProjectFolders({
+    db,
+    store,
+    sandbox: config.sandbox,
+    ghBin,
+    log: app.log,
+    ...(gitEnv ? { gitEnv } : {}),
+  });
+  if (restoreMissingFolders) void projectFolders.restoreAllMissing();
   /* merges into AI Studio itself reinstall the Mac app, so Spotlight opens the newest build — held while agents work */
   const installer = selfInstall
     ? createSelfInstall({
@@ -781,6 +796,7 @@ export function buildApp({
   app.register(timesheetRoutes({ db, store }));
   app.register(portraitRoutes({ portraits }));
   app.register(githubRoutes({ github }));
+  app.register(projectFolderRoutes({ folders: projectFolders }));
   app.register(settingsRoutes({ github, autoApprove, hq, store }));
   app.register(mailRoutes({ mail }));
   app.register(creatorChatRoutes({ chats: creatorChats }));

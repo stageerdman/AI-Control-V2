@@ -1,5 +1,6 @@
 /* Projects repository. A project is run by one orchestrator, staffed teams-first
    (whole teams) plus the odd specialist, and lives in a folder inside the sandbox. */
+import { existsSync } from 'node:fs';
 import { assertNotSystem, assertOrchestrator } from '../domain/cast.ts';
 import { slugify, uniqueId } from '../domain/ids.ts';
 import {
@@ -9,7 +10,7 @@ import {
   WorkflowsSchema,
 } from '../domain/workflows.ts';
 import { conflict, invalid, notFound } from '../errors.ts';
-import { SandboxError, toSandboxRelative } from '../fs/sandbox.ts';
+import { resolveInSandbox, SandboxError, toSandboxRelative } from '../fs/sandbox.ts';
 import type { AgentsRepo } from './agents.ts';
 import type { Db } from './connection.ts';
 import type { TeamsRepo } from './teams.ts';
@@ -51,6 +52,8 @@ export type Project = {
   progress: number;
   /** Relative to the sandbox root; null until the Project Setter gives it one. */
   folder: string | null;
+  /** The folder is set but gone from disk (POST /projects/:id/folder/restore brings it back from its origin). */
+  folderMissing: boolean;
   orchestratorId: string;
   /** G1: from the studio's GitHub record for its folder. `connected` = `published`, `private` = not public (B0 names). */
   github: {
@@ -197,6 +200,14 @@ export function projectsRepo(db: Db, deps: { agents: AgentsRepo; teams: TeamsRep
       return { imageUrl: null, imageSource: null };
     }
   };
+  const isMissing = (folder: string | null): boolean => {
+    if (!folder) return false;
+    try {
+      return !existsSync(resolveInSandbox(sandbox, folder));
+    } catch {
+      return true; // a stored path the sandbox no longer accepts can't be opened either
+    }
+  };
   const toProject = (r: ProjectRecord): Project => ({
     id: r.id,
     name: r.name,
@@ -204,6 +215,7 @@ export function projectsRepo(db: Db, deps: { agents: AgentsRepo; teams: TeamsRep
     status: r.status,
     progress: r.progress,
     folder: r.folder,
+    folderMissing: isMissing(r.folder),
     orchestratorId: r.orchestrator_id,
     github: githubOf(r.folder),
     tile: JSON.parse(r.tile) as Tile,

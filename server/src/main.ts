@@ -119,6 +119,7 @@ const app = buildApp({
   gh: ghBin ? ghProbe(ghBin) : null,
   ghRun: ghBin ? ghCli(ghBin) : null,
   ghBin,
+  restoreMissingFolders: true,
   shell,
   selfInstall,
   pickFolder: macFolderPicker,
