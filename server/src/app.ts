@@ -34,6 +34,8 @@ import { leadOf } from './domain/workflows.ts';
 import { AppError, parse } from './errors.ts';
 import { createBus } from './events/bus.ts';
 import { type EventLog, eventLog } from './events/log.ts';
+import { resolveInSandbox } from './fs/sandbox.ts';
+import { commitUntrackedTool } from './git/commit-untracked-tool.ts';
 import { worktrees } from './git/worktrees.ts';
 import { agentGitEnv } from './github/credential.ts';
 import { createGithub, type GhRun } from './github/github.ts';
@@ -704,6 +706,9 @@ export function buildApp({
           .filter((f) => f.write)
           .map((f) => f.path),
       backupsDir: join(config.home, 'backups', projectId),
+    }),
+    commitUntrackedTool({
+      repoFor: () => resolveInSandbox(config.sandbox ?? '', store.projects.require(projectId).folder ?? ''),
     }),
     /* a team captain stops and tells their own team, a temporary lead their crew (the director: the whole project) */
     ...leadTools(actions, projectId, agentId, actions.work.goals(projectId)),

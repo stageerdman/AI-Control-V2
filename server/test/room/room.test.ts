@@ -232,6 +232,7 @@ describe('calls inside a project', () => {
       'add_todo',
       'done_todo',
       'backup_folder',
+      'commit_untracked',
       'forget',
     ]);
     expect(agentRun?.systemPrompt).toContain('## Your memory');
