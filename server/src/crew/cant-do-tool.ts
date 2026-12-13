@@ -1,9 +1,11 @@
 /* `cant_do`: a builder says at once that it can't do its item because it lacks a tool, access or permission.
    The item stops and goes straight back to the director with the reason (dispatch.declineFromRun) — no review
-   round, no resubmitting work that can never pass. The director reads why on the whiteboard and in its chat. */
+   round, no resubmitting work that can never pass. Never silent: the director reads why (and what would fix it) on
+   the whiteboard and in its chat, and the user gets the same on the pager. */
 import type { ChecklistItem } from '../db/work.ts';
 import { invalid } from '../errors.ts';
 import type { BridgeTool } from '../room/bridge.ts';
+import { bounceChatLine, bouncePage } from './cant-do-explain.ts';
 import { cantDoNote, LACKS, type Lack } from './handover.ts';
 
 const MAX_REASON = 600;
@@ -13,6 +15,8 @@ export type CantDoPort = {
   decline: (runId: string, byId: string, note: string) => ChecklistItem | null;
   /** One line in the director's chat, so it sees why without asking. */
   tell: (item: ChecklistItem, line: string) => void;
+  /** Page the user, from the director, so a bounce reaches them even when the chat is closed. */
+  page: (item: ChecklistItem, text: string) => void;
   name: (agentId: string) => string;
 };
 
@@ -39,13 +43,16 @@ export function cantDoTool(port: CantDoPort, me: { agentId: string; runId: strin
         typeof a.reason === 'string' ? a.reason.trim().replace(/\s+/g, ' ').slice(0, MAX_REASON) : '';
       if (!isLack(a.lacks)) throw invalid(`"lacks" must be one of: ${LACKS.join(', ')}.`);
       if (!reason) throw invalid('"reason" is required: say what is missing and what it blocks.');
-      const note = cantDoNote(port.name(me.agentId), a.lacks, reason);
+      const by = port.name(me.agentId);
+      const note = cantDoNote(by, a.lacks, reason);
       const item = port.decline(me.runId, me.agentId, note);
       if (!item)
         throw invalid(
           'cant_do is for the checklist item you are building in this run. Elsewhere, tell whoever asked you.',
         );
-      port.tell(item, `“${item.text}” is back with me, waiting for a new owner. ${note}`);
+      const bounce = { task: item.text, by, lack: a.lacks, reason, note };
+      port.tell(item, bounceChatLine(bounce));
+      port.page(item, bouncePage(bounce));
       return `“${item.text}” is stopped and back with ${port.name(item.agentId)}, with your reason. Commit what you have and end your turn.`;
     },
   };

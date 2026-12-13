@@ -691,6 +691,7 @@ export function buildApp({
         decline: dispatch.declineFromRun,
         tell: (it, text) =>
           threads.record(it.projectId, it.agentId, { sender: 'agent', text, goalId: it.goalId }),
+        page: (it, text) => pager.page(it.projectId, it.agentId, text, { itemId: it.id, goalId: it.goalId }),
         name: agentName,
       },
       { agentId, runId },

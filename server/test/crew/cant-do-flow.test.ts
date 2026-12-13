@@ -71,6 +71,42 @@ describe('cant_do: a builder without what its item needs stops at once', () => {
     expect(specs.filter(isReview)).toHaveLength(1);
   }, 20_000);
 
+  it('a forced “no access” bounce tells Pixel in chat and pages the user, in plain words with the fix', async () => {
+    const s = studio((app, spec) => {
+      if (isReview(spec)) return [{ result: '{"verdict":"approve","notes":"Good."}' }];
+      if (!isRunOf(app, spec, COLUMBO)) return commit(spec, 'pensieve.txt');
+      return [
+        {
+          tool: 'cant_do',
+          args: { lacks: 'access', reason: 'The app code is untracked in the main project folder.' },
+        },
+        { result: 'No access; handed it back.' },
+      ];
+    });
+    h = s.h;
+    const r = await h.call('POST', '/projects/aurora/work', { goal: 'Build the Pensieve' });
+    const id = r.body.items[0].id as string;
+    await until(
+      () => workRepo(h.db).item(id) as ChecklistItem,
+      (i) => i.agentId === 'a-pixel' && i.status === 'todo',
+    );
+
+    const fix = 'What would fix it: commit those files onto main with the `commit_untracked` tool';
+    const thread = JSON.stringify((await h.call('GET', '/projects/aurora/threads/a-pixel/messages')).body);
+    expect(thread).toContain('“Build the Pensieve” is back with me');
+    expect(thread).toContain('no access: The app code is untracked in the main project folder.');
+    expect(thread).toContain(fix);
+
+    const pages = ((await h.call('GET', '/asks?status=open')).body as { question: string; news?: boolean }[])
+      .filter((a) => a.news)
+      .map((a) => a.question);
+    expect(pages).toEqual([
+      expect.stringMatching(
+        /^“Build the Pensieve” came back: Captain Semicolon had no access — The app code is untracked in the main project folder\. What would fix it: commit those files onto main with the `commit_untracked` tool/,
+      ),
+    ]);
+  }, 20_000);
+
   it('is refused outside one’s own build: a reviewer’s cant_do leaves the item alone', async () => {
     const s = studio((_app, spec) =>
       isReview(spec)
