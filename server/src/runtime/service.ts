@@ -210,7 +210,13 @@ export type RuntimeDeps = {
   progressMark?: (cwd: string) => string | null;
 };
 /** AGENT MCP: the studio tools an agent run gets (room, call_agent), wired once the room exists. */
-export type StudioToolsFor = (run: { projectId: string; agentId: string; runId: string }) => BridgeTool[];
+/** `cwd`: the run's own folder (its checkout), where tools that write for the agent put their files. */
+export type StudioToolsFor = (run: {
+  projectId: string;
+  agentId: string;
+  runId: string;
+  cwd: string;
+}) => BridgeTool[];
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
@@ -567,7 +573,7 @@ export function createRuntime(deps: RuntimeDeps) {
     const studioTools = [
       ...tracked(
         [
-          ...(!big && studioToolsFor ? studioToolsFor({ projectId, agentId: agent.id, runId }) : []),
+          ...(!big && studioToolsFor ? studioToolsFor({ projectId, agentId: agent.id, runId, cwd }) : []),
           ...(forgetTool ? [forgetTool] : []),
         ],
         { projectId, agentId: agent.id, runId },

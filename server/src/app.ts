@@ -76,6 +76,7 @@ import { teamTools } from './office/team-tools.ts';
 import { createThreads } from './office/threads.ts';
 import { createWorkClock } from './office/work-time.ts';
 import { workflowTools } from './office/workflow-tools.ts';
+import { mayWriteMcpConfig, mcpConfigTool } from './project-files/mcp-config-tool.ts';
 import { createProjectFolders } from './project-folder/project-folder.ts';
 import { createReports, ReportInputSchema } from './reports/reports.ts';
 import { createBridges } from './room/bridge.ts';
@@ -679,7 +680,7 @@ export function buildApp({
      the rest — hand-started runs, reviews, guests — close now instead of swallowing an answer later */
   runtime.adoptCarriers((runId) => actions.work.willResume(runId));
   /* every agent run's studio tools: the room (call_agent, comms_log), its feature, mail when it may (+ propose_agent at HQ) */
-  runtime.setStudioTools(({ projectId, agentId, runId }) => [
+  runtime.setStudioTools(({ projectId, agentId, runId, cwd }) => [
     /* the room finds the run's goal when a tool is used: a temporary lead there leads the crew */
     ...room.tools({ scope: 'project', ownerId: projectId, agentId, chain: [], runId }),
     ...runningTools(running, { projectId, agentId, runId }),
@@ -711,6 +712,8 @@ export function buildApp({
     commitUntrackedTool({
       repoFor: () => resolveInSandbox(config.sandbox ?? '', store.projects.require(projectId).folder ?? ''),
     }),
+    /* .mcp.json is off-limits to file tools; the user approved writing it in these projects only */
+    ...(mayWriteMcpConfig(store.projects.get(projectId)?.name) ? [mcpConfigTool({ root: cwd })] : []),
     /* a team captain stops and tells their own team, a temporary lead their crew (the director: the whole project) */
     ...leadTools(actions, projectId, agentId, actions.work.goals(projectId)),
     ...(store.agents.get(agentId)?.kind === 'creator' ? [teamBuildTool(teamBuilds, projectId, agentId)] : []),
