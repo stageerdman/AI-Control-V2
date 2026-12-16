@@ -14,6 +14,8 @@ import { createStore } from './db/store.ts';
 import { ghCli } from './github/github.ts';
 import { ghProbe, resolveGhBin } from './health/git-status.ts';
 import { listen } from './listen.ts';
+import { createMemoryGuard, gb } from './reaper/memory-guard.ts';
+import { ownerKey } from './reaper/owner.ts';
 import { createReaper } from './reaper/reaper.ts';
 import { claudeCliRunner, shellAllowed, shellHookCommand } from './runtime/claude-cli.ts';
 import { loadRuntimeConfig, loadShell, macToolsFor } from './runtime/config.ts';
@@ -55,6 +57,15 @@ const reaper = createReaper({ home: config.home });
 const leftovers = await reaper.sweep(BOOT_GRACE_MS);
 if (leftovers.termed > 0) console.error(`[reaper] stopped ${leftovers.termed} processes left from the last run`);
 Object.assign(process.env, reaper.tag);
+/* and none of it may eat the Mac's memory: a process of ours over the cap is stopped (memory-guard.ts) */
+const memoryGuard = createMemoryGuard({
+  key: ownerKey(config.home),
+  onStop: (r, cap) =>
+    console.error(
+      `[memory-guard] stopped pid ${r.pid} at ${gb(r.bytes)} (cap ${gb(cap)}) so the Mac would not run out of memory: ${r.command}`,
+    ),
+});
+if (process.platform === 'darwin' && process.env.AI_STUDIO_MEMORY_GUARD !== '0') memoryGuard.start();
 const db = openDb(config.dbPath);
 const store = createStore(db, { sandbox: config.sandbox });
 const secrets = fileSecretStore(join(config.controlHome, '.env'));
@@ -149,6 +160,7 @@ app.log.info(
 let stopping: Promise<never> | null = null;
 const shutdown = (code: number) => {
   stopping ??= (async () => {
+    memoryGuard.stop();
     const closed = await Promise.race([app.close().then(() => true), sleep(CLOSE_BUDGET_MS).then(() => false)]);
     if (!closed) app.log.warn({ budgetMs: CLOSE_BUDGET_MS }, 'Graceful close ran out of time; stopping what is left');
     const swept = await reaper.sweep(SWEEP_GRACE_MS);
